@@ -62,13 +62,41 @@ echo [*] Thu vien MySQL  : %MYSQL_INC%
 echo [*] Dang bien dich toan bo ma nguon (OOP, CSDL 5 Bang, MySQL C API, GUI ImGui DirectX 9 / Console)...
 echo.
 
-"%CXX%" -std=c++11 -O2 -Iinclude -Iinclude/imgui -I"%MYSQL_INC%" ^
-    src\Nguoi.cpp src\ThiSinh.cpp ^
-    src\MySQLConnector.cpp ^
-    src\QuanLyThiSinh.cpp src\ConsoleUI.cpp src\Utils.cpp src\AppGUI.cpp ^
-    src\imgui\imgui.cpp src\imgui\imgui_draw.cpp src\imgui\imgui_tables.cpp ^
-    src\imgui\imgui_widgets.cpp src\imgui\imgui_impl_win32.cpp src\imgui\imgui_impl_dx9.cpp ^
-    src\main.cpp ^
+"%CXX%" -std=c++11 -O2 -I. -Ivendor/imgui -I"%MYSQL_INC%" ^
+    backend\config\MySQLConnector.cpp ^
+    backend\common\Utils.cpp ^
+    backend\entity\Nguoi.cpp backend\entity\ThiSinh.cpp ^
+    backend\service\TinhThanhService.cpp ^
+    backend\service\GioiTinhService.cpp ^
+    backend\service\KhoaService.cpp ^
+    backend\service\DanhMucNganhService.cpp ^
+    backend\service\NganhTheoKhoaHocService.cpp ^
+    backend\service\CauHinhService.cpp ^
+    backend\service\NguyenVongService.cpp ^
+    backend\service\ThiSinhService.cpp ^
+    backend\service\XetTuyenService.cpp ^
+    backend\service\BaoCaoService.cpp ^
+    backend\controller\QuanLyThiSinh.cpp ^
+    frontend\ConsoleUI.cpp frontend\AppGUI.cpp ^
+    frontend\components\dungchung\FormControls.cpp ^
+    frontend\components\dungchung\CommonTable.cpp ^
+    frontend\components\dungchung\SidebarComponent.cpp ^
+    frontend\components\dungchung\ConfirmDeleteModal.cpp ^
+    frontend\components\views\hoso\HoSoThiSinhView.cpp ^
+    frontend\components\views\hoso\ThiSinhModals.cpp ^
+    frontend\components\views\xettuyen\AdmissionHeader.cpp ^
+    frontend\components\views\xettuyen\DiemChuanView.cpp ^
+    frontend\components\views\xettuyen\TanSinhVienView.cpp ^
+    frontend\components\views\xettuyen\ThuKhoaPhoDiemView.cpp ^
+    frontend\components\views\danhmuc\KhoaView.cpp ^
+    frontend\components\views\danhmuc\DanhMucNganhView.cpp ^
+    frontend\components\views\danhmuc\TinhThanhView.cpp ^
+    frontend\components\views\danhmuc\GioiTinhView.cpp ^
+    frontend\components\views\danhmuc\CauHinhView.cpp ^
+    frontend\components\views\danhmuc\DanhMucModals.cpp ^
+    vendor\imgui\imgui.cpp vendor\imgui\imgui_draw.cpp vendor\imgui\imgui_tables.cpp ^
+    vendor\imgui\imgui_widgets.cpp vendor\imgui\imgui_impl_win32.cpp vendor\imgui\imgui_impl_dx9.cpp ^
+    main.cpp ^
     -L. -lmysql -ld3d9 -lgdi32 -ldwmapi -o QuanLyThiSinh_PBL2.exe
 
 if %ERRORLEVEL% equ 0 (

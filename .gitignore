@@ -15,3 +15,10 @@ Makefile.win
 .vscode/
 .vs/
 .idea/
+
+# Báo cáo Excel / TXT xuất tự động lúc runtime
+data/*
+!data/.gitkeep
+
+# Cấu hình cửa sổ ImGui tự sinh lúc runtime
+imgui.ini

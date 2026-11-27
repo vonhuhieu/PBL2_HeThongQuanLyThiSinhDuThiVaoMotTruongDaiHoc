@@ -40,17 +40,17 @@ INSERT INTO `khoa_hoc` (`namTuyenSinh`, `tenKhoaHoc`, `trangThai`) VALUES
 ON DUPLICATE KEY UPDATE `tenKhoaHoc` = VALUES(`tenKhoaHoc`), `trangThai` = VALUES(`trangThai`);
 
 -- 4. SEED BANG NGANH THEO KHOA HOC (Chi tieu va Diem san K26 - Cho phep sua dong tren UI)
-INSERT INTO `nganh_theo_khoa_hoc` (`namTuyenSinh`, `maNganh`, `chiTieu`, `diemChuanChot`, `diemSanToiThieu`) VALUES
-(2026, '7480201B', 60,  0.0, 15.00),
-(2026, '7480201',  120, 0.0, 15.00),
-(2026, '7480201A', 60,  0.0, 15.00),
-(2026, '7480106',  60,  0.0, 15.00),
-(2026, '7520216',  90,  0.0, 15.00),
-(2026, '7520201',  90,  0.0, 15.00),
-(2026, '7520207A', 60,  0.0, 15.00),
-(2026, '7520207',  90,  0.0, 15.00),
-(2026, '7520114',  90,  0.0, 15.00),
-(2026, '7520130',  90,  0.0, 15.00),
-(2026, '7520301',  60,  0.0, 15.00),
-(2026, '7580201',  60,  0.0, 15.00)
-ON DUPLICATE KEY UPDATE `chiTieu` = VALUES(`chiTieu`), `diemSanToiThieu` = VALUES(`diemSanToiThieu`);
+INSERT INTO `nganh_theo_khoa_hoc` (`namTuyenSinh`, `maNganh`, `chiTieu`, `soLop`, `diemChuanChot`, `diemSanToiThieu`) VALUES
+(2026, '7480201B', 60,  2, 0.0, 15.00),
+(2026, '7480201',  120, 3, 0.0, 15.00),
+(2026, '7480201A', 60,  2, 0.0, 15.00),
+(2026, '7480106',  60,  2, 0.0, 15.00),
+(2026, '7520216',  90,  3, 0.0, 15.00),
+(2026, '7520201',  90,  3, 0.0, 15.00),
+(2026, '7520207A', 60,  2, 0.0, 15.00),
+(2026, '7520207',  90,  3, 0.0, 15.00),
+(2026, '7520114',  90,  3, 0.0, 15.00),
+(2026, '7520130',  90,  3, 0.0, 15.00),
+(2026, '7520301',  60,  2, 0.0, 15.00),
+(2026, '7580201',  60,  2, 0.0, 15.00)
+ON DUPLICATE KEY UPDATE `chiTieu` = VALUES(`chiTieu`), `soLop` = VALUES(`soLop`), `diemSanToiThieu` = VALUES(`diemSanToiThieu`);

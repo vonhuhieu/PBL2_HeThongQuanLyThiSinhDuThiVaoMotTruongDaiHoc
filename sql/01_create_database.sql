@@ -29,6 +29,8 @@ CREATE TABLE `tinh_thanh` (
     `maTinh`   VARCHAR(10)     NOT NULL,
     `tenTinh`  VARCHAR(100)    NOT NULL,
     `loai`     VARCHAR(50)     DEFAULT 'Tinh',
+    `ngayTao`  DATETIME        DEFAULT CURRENT_TIMESTAMP,
+    `ngaySua`  DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`maTinh`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -36,6 +38,8 @@ CREATE TABLE `tinh_thanh` (
 CREATE TABLE `gioi_tinh` (
     `maGioiTinh`   VARCHAR(10)    NOT NULL,
     `tenGioiTinh`  VARCHAR(30)    NOT NULL,
+    `ngayTao`      DATETIME       DEFAULT CURRENT_TIMESTAMP,
+    `ngaySua`      DATETIME       DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`maGioiTinh`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -44,6 +48,8 @@ CREATE TABLE `khoa_hoc` (
     `namTuyenSinh` INT            NOT NULL,
     `tenKhoaHoc`   VARCHAR(100)   NOT NULL,
     `trangThai`    VARCHAR(30)    DEFAULT 'DANG TUYEN SINH',
+    `ngayTao`      DATETIME       DEFAULT CURRENT_TIMESTAMP,
+    `ngaySua`      DATETIME       DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`namTuyenSinh`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -52,6 +58,8 @@ CREATE TABLE `khoa` (
     `maKhoa`              VARCHAR(10)     NOT NULL,
     `tenKhoa`             VARCHAR(100)    NOT NULL,
     `maKhoaTheoChuanDUT`  VARCHAR(10)     NOT NULL,
+    `ngayTao`             DATETIME        DEFAULT CURRENT_TIMESTAMP,
+    `ngaySua`             DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`maKhoa`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -61,6 +69,8 @@ CREATE TABLE `danh_muc_nganh` (
     `tenNganh`   VARCHAR(150)    NOT NULL,
     `maKhoa`     VARCHAR(10)     NOT NULL,
     `tienToLop`  VARCHAR(30)     NOT NULL,
+    `ngayTao`    DATETIME        DEFAULT CURRENT_TIMESTAMP,
+    `ngaySua`    DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`maNganh`),
     CONSTRAINT `fk_nganh_khoa`
         FOREIGN KEY (`maKhoa`) REFERENCES `khoa` (`maKhoa`)
@@ -72,15 +82,18 @@ CREATE TABLE `nganh_theo_khoa_hoc` (
     `namTuyenSinh`    INT             NOT NULL,
     `maNganh`         VARCHAR(20)     NOT NULL,
     `chiTieu`         INT             NOT NULL DEFAULT 60,
+    `soLop`           INT             NOT NULL DEFAULT 1,
     `diemChuanChot`   DOUBLE          DEFAULT 0.0,
     `diemSanToiThieu` DOUBLE          DEFAULT 15.00,
+    `ngayTao`         DATETIME        DEFAULT CURRENT_TIMESTAMP,
+    `ngaySua`         DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`namTuyenSinh`, `maNganh`),
     CONSTRAINT `fk_ntkh_khoa_hoc`
         FOREIGN KEY (`namTuyenSinh`) REFERENCES `khoa_hoc` (`namTuyenSinh`)
         ON UPDATE CASCADE ON DELETE CASCADE,
     CONSTRAINT `fk_ntkh_nganh`
         FOREIGN KEY (`maNganh`) REFERENCES `danh_muc_nganh` (`maNganh`)
-        ON UPDATE CASCADE ON DELETE RESTRICT
+        ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 7. BANG LOP CO SO NGUOI (Chua thong tin nhan than)
@@ -90,6 +103,8 @@ CREATE TABLE `nguoi` (
     `ngaySinh`  VARCHAR(20)    NOT NULL,
     `queQuan`   VARCHAR(10)    NOT NULL,
     `gioiTinh`  VARCHAR(10)    NOT NULL,
+    `ngayTao`   DATETIME       DEFAULT CURRENT_TIMESTAMP,
+    `ngaySua`   DATETIME       DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`soCCCD`),
     CONSTRAINT `fk_nguoi_queQuan` 
         FOREIGN KEY (`queQuan`) REFERENCES `tinh_thanh` (`maTinh`) 
@@ -135,6 +150,8 @@ CREATE TABLE `nguyen_vong` (
     `thuTuNV`    INT                NOT NULL,
     `maNganh`    VARCHAR(20)        NOT NULL,
     `trangThai`  VARCHAR(30)        NOT NULL DEFAULT 'DANG XET',
+    `ngayTao`    DATETIME           DEFAULT CURRENT_TIMESTAMP,
+    `ngaySua`    DATETIME           DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_thisinh_thuTuNV` (`soBaoDanh`, `thuTuNV`),
     CONSTRAINT `fk_nv_thisinh`
@@ -150,5 +167,7 @@ CREATE TABLE `cau_hinh` (
     `khoa`     VARCHAR(50)     NOT NULL,
     `giaTri`   VARCHAR(255)    NOT NULL,
     `moTa`     VARCHAR(255)    DEFAULT NULL,
+    `ngayTao`  DATETIME        DEFAULT CURRENT_TIMESTAMP,
+    `ngaySua`  DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`khoa`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
