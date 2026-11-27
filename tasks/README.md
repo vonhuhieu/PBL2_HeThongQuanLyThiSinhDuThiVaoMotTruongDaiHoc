@@ -1,0 +1,28 @@
+# TRACK LOG TOÀN DỰ ÁN PBL2 (ĐỀ TÀI 24)
+
+> Quy trình: xem quy tắc "QUY TRÌNH QUẢN LÝ TASK & TRACK LOGS" trong rules toàn cục (`~/.gemini/config/AGENTS.md`).
+> Trạng thái: 🟡 IN_PROGRESS | 🟢 DONE
+
+## Task chức năng (`features/`)
+
+| Mã | Tên task | Trạng thái | Ngày tạo | Sub-task | Bug con |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [TASK-01](features/TASK-01_phan-lop-dong-theo-nganh/README.md) | Phân lớp sinh hoạt động theo từng ngành | 🟢 DONE | 24/11/2026 | 0 | 0 |
+| [TASK-02](features/TASK-02_chuyen-giao-dien-tab-sang-sidebar/README.md) | Chuyển giao diện từ Tab sang Sidebar (kèm gỡ nhóm CSDL 3NF) | 🟢 DONE | 27/11/2026 | 1 ([SUB-01](features/TASK-02_chuyen-giao-dien-tab-sang-sidebar/subtasks/SUB-01_don-dep-man-hinh-thua/README.md) 🟢) | 0 |
+| [TASK-03](features/TASK-03_tai-cau-truc-kien-truc-phan-tang/README.md) | Tái cấu trúc kiến trúc phân tầng Backend & tách màn hình Frontend | 🟢 DONE | 27/11/2026 | 2 ([SUB-01](features/TASK-03_tai-cau-truc-kien-truc-phan-tang/subtasks/SUB-01_tach-frontend-backend-va-chuan-hoa-include/README.md) 🟢, [SUB-02](features/TASK-03_tai-cau-truc-kien-truc-phan-tang/subtasks/SUB-02_chuyen-logic-sang-service-va-don-file-thua/README.md) 🟢) | 0 |
+| [TASK-04](features/TASK-04_tinh-gon-header-xet-tuyen-va-thong-ke-ty-le-trung-tuyen/README.md) | Tinh gọn Header Xét tuyển & Thay Phổ điểm bằng Tỷ lệ Trúng tuyển / Trượt | 🟢 DONE | 27/11/2026 | 0 | 0 |
+| [TASK-05](features/TASK-05_go-bo-man-hinh-trung-lap-chi-tieu-tuyen-sinh/README.md) | Gỡ bỏ màn hình trùng lặp "Chỉ tiêu tuyển sinh" (gộp vào "Điểm chuẩn & Chỉ tiêu") | 🟢 DONE | 28/11/2026 | 0 | 0 |
+| [TASK-06](features/TASK-06_bo-loc-nam-xet-tuyen-readonly-va-an-import-mau/README.md) | Bộ lọc Năm tuyển sinh (Read-only cho khóa cũ) & Ẩn nút Import mẫu trên nhóm Xét tuyển | 🟢 DONE | 28/11/2026 | 0 | 0 |
+
+## Bug độc lập (`bugs/`)
+
+| Mã | Tên bug | Trạng thái | Ngày tạo | Sub-task | Bug con |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [BUG-01](bugs/BUG-01_thieu-sap-xep-cot-cac-bang-dung-chung/README.md) | Thiếu sắp xếp theo cột trên các bảng dùng chung | 🟢 DONE | 27/11/2026 | 1 ([SUB-01](bugs/BUG-01_thieu-sap-xep-cot-cac-bang-dung-chung/subtasks/SUB-01_hien-thi-mac-dinh-icon-sort-tren-thead/README.md) 🟢) | 0 |
+| [BUG-02](bugs/BUG-02_khong-keo-tha-thay-doi-do-rong-cot-bang/README.md) | Không kéo thả thay đổi độ rộng cột trên các bảng | 🟢 DONE | 27/11/2026 | 0 | 0 |
+| [BUG-03](bugs/BUG-03_xoa-ban-ghi-khong-co-popup-xac-nhan/README.md) | Thao tác xóa bản ghi không có popup xác nhận | 🟢 DONE | 27/11/2026 | 0 | 0 |
+| [BUG-04](bugs/BUG-04_them-moi-khong-quay-ve-trang-1/README.md) | Thêm mới bản ghi khi ở trang 2+ không tự quay về trang 1 | 🟢 DONE | 27/11/2026 | 0 | 0 |
+| [BUG-05](bugs/BUG-05_thieu-ngayTao-ngaySua-va-loi-xoa-lien-ket-nganh/README.md) | Thiếu `ngayTao`/`ngaySua` ở các bảng MySQL & lỗi xóa không đồng bộ ngành ↔ chỉ tiêu | 🟢 DONE | 27/11/2026 | 0 | 0 |
+| [BUG-06](bugs/BUG-06_thieu-validate-tuoi-toi-thieu-18/README.md) | Thiếu kiểm tra ràng buộc tuổi tối thiểu 18 tuổi cho thí sinh | 🟢 DONE | 27/11/2026 | 0 | 0 |
+| [BUG-07](bugs/BUG-07_dropdown-nganh-hien-thi-thua-ma-nganh/README.md) | Dropdown chọn ngành hiển thị thừa mã ngành bên cạnh tên ngành | 🟢 DONE | 27/11/2026 | 0 | 0 |
+| [BUG-08](bugs/BUG-08_khong-dong-bo-diem-liet-dong-khi-xet-tuyen/README.md) | Ngưỡng điểm liệt cấu hình động không được áp dụng khi chạy xét tuyển | 🟢 DONE | 27/11/2026 | 0 | 0 |
