@@ -56,8 +56,11 @@ void RenderGioiTinhView(QuanLyThiSinh& ql, AppUIState& st) {
                             toastMsg = "Da xuat Excel: data/BaoCao_DanhMuc_GioiTinh.xls";
                         }
                         if (impGT) {
+                            bool ok = ql.khoiTaoDuLieuMauMySQL();
+                            pagGioiTinh.resetToFirstPage();
                             showToast = true;
-                            toastMsg = "Du lieu danh muc Gioi tinh da duoc dong bo!";
+                            toastMsg = ok ? "Da import & dong bo danh muc Gioi tinh thanh cong!"
+                                          : "Loi: Khong the dong bo danh muc Gioi tinh (kiem tra MySQL)!";
                         }
 
                         ImGui::Spacing();

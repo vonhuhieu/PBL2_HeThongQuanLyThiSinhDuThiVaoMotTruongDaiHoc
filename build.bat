@@ -3,7 +3,7 @@ chcp 65001 > nul
 cls
 echo ==============================================================================
 echo          CHUONG TRINH BIEN DICH VA CHAY - DO AN PBL2 (DE TAI 24)
-echo     [ Kien truc CSDL Quan he 5 Bang 3NF + MySQL 8.4 + Dear ImGui / Console ]
+echo     [ Kien truc 10 Bang 3NF + Thin Controller / Fat Service + Dear ImGui / Console ]
 echo ==============================================================================
 echo.
 
@@ -59,7 +59,7 @@ set "PATH=%COMPILER_BIN%;%PATH%"
 
 echo [*] Trinh bien dich : %CXX%
 echo [*] Thu vien MySQL  : %MYSQL_INC%
-echo [*] Dang bien dich toan bo ma nguon (OOP, CSDL 5 Bang, MySQL C API, GUI ImGui DirectX 9 / Console)...
+echo [*] Dang bien dich toan bo ma nguon (Backend 10 Bang 3NF, MySQL C API, Frontend ImGui DX9 / Console)...
 echo.
 
 "%CXX%" -std=c++11 -O2 -I. -Ivendor/imgui -I"%MYSQL_INC%" ^

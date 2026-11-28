@@ -26,3 +26,7 @@
 | [BUG-06](bugs/BUG-06_thieu-validate-tuoi-toi-thieu-18/README.md) | Thiếu kiểm tra ràng buộc tuổi tối thiểu 18 tuổi cho thí sinh | 🟢 DONE | 27/11/2026 | 0 | 0 |
 | [BUG-07](bugs/BUG-07_dropdown-nganh-hien-thi-thua-ma-nganh/README.md) | Dropdown chọn ngành hiển thị thừa mã ngành bên cạnh tên ngành | 🟢 DONE | 27/11/2026 | 0 | 0 |
 | [BUG-08](bugs/BUG-08_khong-dong-bo-diem-liet-dong-khi-xet-tuyen/README.md) | Ngưỡng điểm liệt cấu hình động không được áp dụng khi chạy xét tuyển | 🟢 DONE | 27/11/2026 | 0 | 0 |
+| [BUG-09](bugs/BUG-09_hotfix-migration-schema-repository-mapper-va-dong-bo/README.md) | Hotfix Auto-Migration Schema MySQL, tách sạch SQL về Repository, sửa `ThiSinhMapper` & đồng bộ UI/tài liệu | 🟡 IN_PROGRESS | 28/11/2026 | 0 | 0 |
+| [BUG-10](bugs/BUG-10_loi-thu-tu-vong-lap-xet-tuyen-uu-tien-nv-thay-vi-diem/README.md) | Lỗi thuật toán xét tuyển ưu tiên thứ tự NV (NV1) thay vì điểm số | 🟡 IN_PROGRESS | 28/11/2026 | 0 | 0 |
+| [BUG-11](bugs/BUG-11_trung-ma-sinh-vien-giua-cac-nganh-cung-khoa/README.md) | Trùng Mã Sinh Viên DUT (`maSinhVien`) giữa các ngành cùng trực thuộc một Khoa | 🟡 IN_PROGRESS | 28/11/2026 | 0 | 0 |
+| [BUG-12](bugs/BUG-12_sai-trang-thai-khong-dat-diem-san-theo-tung-nganh/README.md) | Sai trạng thái "Không đạt điểm sàn" do so sánh sàn chung mặc định thay vì sàn riêng theo từng ngành | 🟡 IN_PROGRESS | 28/11/2026 | 0 | 0 |

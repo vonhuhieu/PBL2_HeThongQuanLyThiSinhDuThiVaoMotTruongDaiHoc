@@ -202,6 +202,29 @@ struct AppUIState {
         showConfirmDeleteModal = true;
     }
 
+    void prepareAddThiSinh(const QuanLyThiSinh& ql) {
+        std::string autoSBD = ql.sinhSoBaoDanhMoi();
+        std::strncpy(bufSBD, autoSBD.c_str(), sizeof(bufSBD) - 1);
+        bufSBD[sizeof(bufSBD) - 1] = '\0';
+        bufCCCD[0] = '\0';
+        bufHoTen[0] = '\0';
+        int curD = 1, curM = 1, curY = AdmissionConst::NAM_TUYEN_SINH_MAC_DINH;
+        getCurrentSystemDate(curD, curM, curY);
+        formNgay = curD;
+        formThang = curM;
+        formNam = curY - AdmissionConst::TUOI_TOI_THIEU;
+        formQueQuanMa = AdmissionConst::MA_TINH_MAC_DINH;
+        formGioiTinhMa = AdmissionConst::GT_NAM;
+        formToan = 8.0f;
+        formLy = 8.0f;
+        formHoa = 8.0f;
+        formNV1 = "7480201B";
+        formNV2 = "7480201";
+        formNV3 = "7520216";
+        formErrorMsg = "";
+        showAddModal = true;
+    }
+
     void populateEditThiSinh(const ThiSinh& ts) {
         selectedSBD = ts.getSoBaoDanh();
         std::strncpy(bufSBD, ts.getSoBaoDanh().c_str(), sizeof(bufSBD) - 1);

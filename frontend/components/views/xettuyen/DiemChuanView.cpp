@@ -106,8 +106,10 @@ void RenderDiemChuanView(QuanLyThiSinh& ql, AppUIState& st) {
                                 r.push_back(strLopExp);
                                 rows.push_back(r);
                             }
-                            ql.xuatBangDuLieuExcel("data/BaoCao_DiemChuan_ChiTieu_K" + to_string(ql.getNamTuyenSinhHienHanh() % 100) + ".xls",
-                                                  "BANG CHI TIEU VA DIEM CHUAN CHOT KHOA " + to_string(ql.getNamTuyenSinhHienHanh()),
+                            string namSuffix = (namLoc > 0) ? ("K" + to_string(namLoc % 100)) : "TatCaKhoa";
+                            string namTitle  = (namLoc > 0) ? ("KHOA " + to_string(namLoc)) : "TAT CA CAC KHOA";
+                            ql.xuatBangDuLieuExcel("data/BaoCao_DiemChuan_ChiTieu_" + namSuffix + ".xls",
+                                                  "BANG CHI TIEU VA DIEM CHUAN CHOT " + namTitle,
                                                   hd, wd, rows);
                             showToast = true;
                             toastMsg = "Xuat danh sach Diem chuan & Chi tieu Excel thanh cong!";
@@ -169,6 +171,17 @@ void RenderDiemChuanView(QuanLyThiSinh& ql, AppUIState& st) {
                                             case 5: swapIt = pagDiemChuan.sortAsc ? (na.chiTieu > nb.chiTieu) : (na.chiTieu < nb.chiTieu); break;
                                             case 6: swapIt = pagDiemChuan.sortAsc ? (na.diemSanToiThieu > nb.diemSanToiThieu) : (na.diemSanToiThieu < nb.diemSanToiThieu); break;
                                             case 7: swapIt = pagDiemChuan.sortAsc ? (na.diemChuanChot > nb.diemChuanChot) : (na.diemChuanChot < nb.diemChuanChot); break;
+                                            case 8: {
+                                                int ca = 0, cb = 0;
+                                                for (size_t k = 0; k < ql.getDanhSach().size(); ++k) {
+                                                    const ThiSinh& ts = ql.getDanhSach()[k];
+                                                    if (!ts.daTrungTuyen()) continue;
+                                                    if (ts.getNamTuyenSinh() == na.namTuyenSinh && ts.getNganhTrungTuyen() == na.maNganh) ca++;
+                                                    if (ts.getNamTuyenSinh() == nb.namTuyenSinh && ts.getNganhTrungTuyen() == nb.maNganh) cb++;
+                                                }
+                                                swapIt = pagDiemChuan.sortAsc ? (ca > cb) : (ca < cb);
+                                                break;
+                                            }
                                             case 9: swapIt = pagDiemChuan.sortAsc ? (na.soLop > nb.soLop) : (na.soLop < nb.soLop); break;
                                             default: swapIt = pagDiemChuan.sortAsc ? (na.chiTieu > nb.chiTieu) : (na.chiTieu < nb.chiTieu); break;
                                         }

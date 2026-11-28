@@ -53,7 +53,7 @@ static void inBangThiSinh(const Vector<ThiSinh>& ds, const QuanLyThiSinh& ql, bo
              << setw(7) << ts.tinhTongDiem();
 
         if (hienThiKetQua) {
-            bool pass = ts.xetTrungTuyen(ql.getDiemChuan());
+            bool pass = ts.xetTrungTuyen(ql.getDiemChuan(), ql.getDiemLiet());
             if (pass) {
                 ConsoleUI::setColor(ConsoleColor::COLOR_GREEN);
                 cout << "   " << left << setw(14) << AdmissionConst::KET_QUA_TRUNG_TUYEN;

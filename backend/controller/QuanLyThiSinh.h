@@ -124,6 +124,9 @@ public:
     bool chayThuatToanXetTuyenVaChotDiemChuan(int namTuyenSinh);
     bool tuDongXepLopSinhHoatDUT(int namTuyenSinh);
     string sinhMaSinhVienDUT(const string& maKhoaDUT, int nam, int stt) const;
+    double layDiemSanNganh(int nam, const string& maNganh) const;
+    bool kiemTraDatDiemSanTheoNganh(int namTuyenSinh, double tongDiem, const Vector<string>& dsMaNganh, double& outMinDiemSan) const;
+    bool kiemTraDatDiemSanThiSinh(const ThiSinh& ts, double& outMinDiemSan) const;
 
     // 7. Cấu hình & Thống kê
     int    getNamTuyenSinhHienHanh() const;

@@ -33,6 +33,8 @@ public:
     bool chayThuatToanXetTuyenVaChotDiemChuan(int namTuyenSinh);
     bool tuDongXepLopSinhHoatDUT(int namTuyenSinh);
     string sinhMaSinhVienDUT(const string& maKhoaDUT, int nam, int stt) const;
+    bool kiemTraDatDiemSanTheoNganh(int namTuyenSinh, double tongDiem, const Vector<string>& dsMaNganh, double& outMinDiemSan) const;
+    bool kiemTraDatDiemSanThiSinh(const ThiSinh& ts, double& outMinDiemSan) const;
 
     Vector<ThiSinh> getDanhSachTrungTuyen(double diemChuan) const;
     Vector<ThiSinh> getDanhSachThuKhoa(int namTuyenSinh = 0) const;

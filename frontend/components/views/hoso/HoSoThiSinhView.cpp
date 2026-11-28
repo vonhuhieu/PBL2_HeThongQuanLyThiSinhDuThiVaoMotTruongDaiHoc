@@ -37,83 +37,12 @@ void RenderHoSoThiSinhView(QuanLyThiSinh& ql, AppUIState& st) {
                 ImGui::SetNextItemWidth(210);
                 ImGui::InputTextWithHint("##filter", "SBD, CCCD, Ho ten, Que...", filterBuf, IM_ARRAYSIZE(filterBuf));
 
-                // Năm tuyển sinh (được đưa lên trước Kết quả theo chuẩn phân cấp)
+                // Năm tuyển sinh (dùng chung component RenderYearPickerButton)
                 ImGui::SameLine();
                 ImGui::Text("Nam:");
                 ImGui::SameLine();
-                char currentNamLabel[32];
-                if (filterNam == 0) strcpy(currentNamLabel, "Tat ca nam");
-                else sprintf(currentNamLabel, "%d", filterNam);
-
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.20f, 0.28f, 1.0f));
-                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.22f, 0.32f, 0.45f, 1.0f));
-                if (ImGui::Button(currentNamLabel, ImVec2(95, 26))) {
-                    ImGui::OpenPopup("PopupYearPicker");
-                }
-                ImGui::PopStyleColor(2);
-                if (ImGui::IsItemHovered()) {
-                    ImGui::SetTooltip("Click de mo hop thoai chon nam tuyen sinh");
-                }
-
-                if (ImGui::BeginPopup("PopupYearPicker")) {
-                    static int yearBase = 2024;
-                    ImGui::TextColored(ImVec4(0.4f, 0.85f, 1.0f, 1.0f), "CHON NAM TUYEN SINH");
-                    ImGui::Separator();
-                    ImGui::Spacing();
-
-                    if (ImGui::ArrowButton("##yPrev", ImGuiDir_Left)) {
-                        yearBase -= 6;
-                    }
-                    ImGui::SameLine();
-                    ImGui::TextColored(ImVec4(1.0f, 0.9f, 0.4f, 1.0f), "  %d - %d  ", yearBase, yearBase + 5);
-                    ImGui::SameLine();
-                    if (ImGui::ArrowButton("##yNext", ImGuiDir_Right)) {
-                        yearBase += 6;
-                    }
-
-                    ImGui::Spacing();
-                    bool isAllYears = (filterNam == 0);
-                    if (isAllYears) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.18f, 0.55f, 0.35f, 1.0f));
-                    if (ImGui::Button("Tat Ca Cac Nam", ImVec2(170, 26))) {
-                        filterNam = 0;
-                        currentPage = 1;
-                        ImGui::CloseCurrentPopup();
-                    }
-                    if (isAllYears) ImGui::PopStyleColor();
-
-                    ImGui::Spacing();
-
-                    for (int y = yearBase; y < yearBase + 6; ++y) {
-                        if ((y - yearBase) % 2 != 0) ImGui::SameLine();
-
-                        bool isSelected = (filterNam == y);
-                        bool isCurrentSystemYear = (y == ql.getNamTuyenSinhHienHanh());
-
-                        if (isSelected) {
-                            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.18f, 0.50f, 0.80f, 1.0f));
-                        } else if (isCurrentSystemYear) {
-                            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.24f, 0.36f, 0.48f, 1.0f));
-                        }
-
-                        char yBtnId[32];
-                        sprintf(yBtnId, "%d##yp_%d", y, y);
-                        if (ImGui::Button(yBtnId, ImVec2(80, 28))) {
-                            filterNam = y;
-                            currentPage = 1;
-                            ImGui::CloseCurrentPopup();
-                        }
-
-                        if (isSelected || isCurrentSystemYear) {
-                            ImGui::PopStyleColor();
-                        }
-                    }
-
-                    ImGui::Spacing();
-                    ImGui::Separator();
-                    if (ImGui::Button("Dong", ImVec2(170, 24))) {
-                        ImGui::CloseCurrentPopup();
-                    }
-                    ImGui::EndPopup();
+                if (RenderYearPickerButton("PopupYearPicker", filterNam, ql.getNamTuyenSinhHienHanh(), true)) {
+                    currentPage = 1;
                 }
 
                 // Kết quả tuyển sinh (0: Tất cả, 1: Trúng tuyển, 2: Không đạt)
@@ -564,13 +493,14 @@ void RenderHoSoThiSinhView(QuanLyThiSinh& ql, AppUIState& st) {
                         // CỘT 11: KẾT QUẢ XÉT TUYỂN (TEXT => CANH TRÁI)
                         string ketQuaStr;
                         ImVec4 ketQuaColor;
+                        double minSanTS = ql.getDiemSan();
                         if (ts.daTrungTuyen()) {
                             ketQuaStr = "TRUNG TUYEN (NV" + to_string(ts.getNguyenVongTrungTuyen()) + ")";
                             ketQuaColor = ImVec4(0.2f, 0.95f, 0.4f, 1.0f);
                         } else if (ts.kiemTraDiemLiet(ql.getDiemLiet())) {
                             ketQuaStr = AdmissionConst::KET_QUA_DIEM_LIET;
                             ketQuaColor = ImVec4(0.95f, 0.35f, 0.35f, 1.0f);
-                        } else if (ts.tinhTongDiem() < ql.getDiemSan()) {
+                        } else if (!ql.kiemTraDatDiemSanThiSinh(ts, minSanTS)) {
                             ketQuaStr = AdmissionConst::KET_QUA_KHONG_DAT_SAN;
                             ketQuaColor = ImVec4(1.0f, 0.65f, 0.25f, 1.0f);
                         } else {

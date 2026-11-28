@@ -48,8 +48,9 @@ public:
     bool commit();
     bool rollback();
 
-    // Khởi tạo Schema, bảng và dữ liệu mẫu tự động
+    // Khởi tạo Schema, tự động migration và dữ liệu mẫu
     bool initSchemaAndTables();
+    bool migrateSchemaIfNeeded();
     bool seedDefaultData();
     bool executeScript(const std::string& filePath);
 };

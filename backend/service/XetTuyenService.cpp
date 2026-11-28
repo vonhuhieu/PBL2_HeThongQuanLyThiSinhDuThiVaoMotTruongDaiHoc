@@ -2,14 +2,47 @@
 #include "backend/service/KhoaService.h"
 #include "backend/service/NganhTheoKhoaHocService.h"
 #include "backend/service/ThiSinhService.h"
+#include "backend/repository/NganhTheoKhoaHocRepository.h"
 #include <sstream>
 #include <iomanip>
+#include <cmath>
 
 static bool cmpTongDiemGiamXT(const ThiSinh& a, const ThiSinh& b) {
-    if (a.tinhTongDiem() != b.tinhTongDiem()) {
+    if (fabs(a.tinhTongDiem() - b.tinhTongDiem()) > 1e-9) {
         return a.tinhTongDiem() > b.tinhTongDiem();
     }
+    if (fabs(a.getDiemToan() - b.getDiemToan()) > 1e-9) {
+        return a.getDiemToan() > b.getDiemToan();
+    }
+    if (fabs(a.getDiemLy() - b.getDiemLy()) > 1e-9) {
+        return a.getDiemLy() > b.getDiemLy();
+    }
+    if (fabs(a.getDiemHoa() - b.getDiemHoa()) > 1e-9) {
+        return a.getDiemHoa() > b.getDiemHoa();
+    }
     return a.getSoBaoDanh() < b.getSoBaoDanh();
+}
+
+// Ứng viên tham gia vòng lọc ảo Gale-Shapley (Deferred Acceptance) tại từng ngành
+struct UngVienXetTuyen {
+    int tsIdx;
+    int nvIdx;
+    int thuTuNV;
+    double tongDiem;
+    double diemToan;
+    double diemLy;
+    double diemHoa;
+    string sbd;
+};
+
+// Tiêu chí xếp hạng chuẩn DUT: Tổng điểm ↓ -> Toán ↓ -> Thứ tự NV ↑ -> Lý ↓ -> Hóa ↓ -> SBD ↑
+static bool cmpUngVienDUT(const UngVienXetTuyen& a, const UngVienXetTuyen& b) {
+    if (fabs(a.tongDiem - b.tongDiem) > 1e-9) return a.tongDiem > b.tongDiem;
+    if (fabs(a.diemToan - b.diemToan) > 1e-9) return a.diemToan > b.diemToan;
+    if (a.thuTuNV != b.thuTuNV) return a.thuTuNV < b.thuTuNV;
+    if (fabs(a.diemLy - b.diemLy) > 1e-9) return a.diemLy > b.diemLy;
+    if (fabs(a.diemHoa - b.diemHoa) > 1e-9) return a.diemHoa > b.diemHoa;
+    return a.sbd < b.sbd;
 }
 
 bool XetTuyenService::chayThuatToanXetTuyenVaChotDiemChuan(int namTuyenSinh) {
@@ -27,14 +60,13 @@ bool XetTuyenService::chayThuatToanXetTuyenVaChotDiemChuan(int namTuyenSinh) {
         }
     }
 
-    // 2. Thu thập chỉ tiêu từng ngành
+    // 2. Thu thập chỉ tiêu từng ngành của khóa namTuyenSinh
     struct NganhQuotaTracker {
         string maNganh;
         int chiTieu;
-        int daTuyen;
         double diemChuanChot;
         double diemSanToiThieu;
-        Vector<int> tsIndices;
+        Vector<UngVienXetTuyen> dangGiu;
     };
 
     Vector<NganhQuotaTracker> trackers;
@@ -43,71 +75,118 @@ bool XetTuyenService::chayThuatToanXetTuyenVaChotDiemChuan(int namTuyenSinh) {
             NganhQuotaTracker tr;
             tr.maNganh = store.dsNganhTheoKhoaHoc[i].maNganh;
             tr.chiTieu = store.dsNganhTheoKhoaHoc[i].chiTieu;
-            tr.daTuyen = 0;
             tr.diemChuanChot = 0.0;
             tr.diemSanToiThieu = store.dsNganhTheoKhoaHoc[i].diemSanToiThieu;
             trackers.push_back(tr);
         }
     }
 
-    // 3. Sắp xếp tổng điểm giảm dần
+    // 3. Sắp xếp tổng điểm giảm dần (đồng bộ thứ tự hiển thị & xếp lớp)
     ThiSinhService tsSvc(store);
     tsSvc.sapXepTheoTongDiemGiamDan();
 
-    // 4. Lọc xét lần lượt NV1 -> NV2 -> NV3
-    for (int round = 1; round <= AdmissionConst::MAX_NGUYEN_VONG; ++round) {
-        for (size_t i = 0; i < store.dsThiSinh.size(); ++i) {
+    // 4. Thuật toán Lọc ảo Gale-Shapley (Deferred Acceptance) — bình đẳng nguyện vọng theo điểm + tiêu chí phụ DUT
+    size_t soTS = store.dsThiSinh.size();
+    Vector<int> nextRound;
+    Vector<bool> daDuocGiu;
+    for (size_t i = 0; i < soTS; ++i) {
+        nextRound.push_back(1);
+        daDuocGiu.push_back(false);
+    }
+
+    bool coThayDoi = true;
+    while (coThayDoi) {
+        coThayDoi = false;
+
+        // Pha A (Propose): Thí sinh đủ điều kiện chưa được ngành nào giữ tạm sẽ nộp vào NV ưu tiên kế tiếp
+        for (size_t i = 0; i < soTS; ++i) {
+            if (daDuocGiu[i]) continue;
             ThiSinh& ts = store.dsThiSinh[i];
             if (ts.getNamTuyenSinh() != namTuyenSinh) continue;
-            if (ts.daTrungTuyen()) continue;
             if (ts.kiemTraDiemLiet(store.diemLietHienTai)) continue;
-            if (ts.tinhTongDiem() < store.diemSanMacDinh) continue;
 
             Vector<NguyenVong>& dsNV = ts.getDsNguyenVong();
-            for (size_t j = 0; j < dsNV.size(); ++j) {
-                if (dsNV[j].thuTuNV == round) {
-                    string nganhDangKy = dsNV[j].maNganh;
-                    for (size_t k = 0; k < trackers.size(); ++k) {
-                        if (trackers[k].maNganh == nganhDangKy) {
-                            if (ts.tinhTongDiem() >= trackers[k].diemSanToiThieu &&
-                                trackers[k].daTuyen < trackers[k].chiTieu) {
-                                dsNV[j].trangThai = AdmissionConst::TT_NV_TRUNG_TUYEN;
-                                ts.setNganhTrungTuyen(nganhDangKy);
-                                ts.setNguyenVongTrungTuyen(round);
-                                trackers[k].daTuyen++;
-                                trackers[k].tsIndices.push_back((int)i);
-                            } else {
-                                dsNV[j].trangThai = AdmissionConst::TT_NV_KHONG_TRUNG;
-                            }
-                            break;
-                        }
+            while (nextRound[i] <= AdmissionConst::MAX_NGUYEN_VONG) {
+                int targetRound = nextRound[i];
+                int nvIdx = -1;
+                for (size_t j = 0; j < dsNV.size(); ++j) {
+                    if (dsNV[j].thuTuNV == targetRound) {
+                        nvIdx = (int)j;
+                        break;
                     }
-                    break;
                 }
+                if (nvIdx == -1) {
+                    nextRound[i]++;
+                    continue;
+                }
+
+                int trIdx = -1;
+                for (size_t k = 0; k < trackers.size(); ++k) {
+                    if (trackers[k].maNganh == dsNV[nvIdx].maNganh) {
+                        trIdx = (int)k;
+                        break;
+                    }
+                }
+
+                if (trIdx == -1 || trackers[trIdx].chiTieu <= 0 ||
+                    ts.tinhTongDiem() + 1e-9 < trackers[trIdx].diemSanToiThieu) {
+                    dsNV[nvIdx].trangThai = AdmissionConst::TT_NV_KHONG_TRUNG;
+                    nextRound[i]++;
+                    continue;
+                }
+
+                UngVienXetTuyen uv;
+                uv.tsIdx    = (int)i;
+                uv.nvIdx    = nvIdx;
+                uv.thuTuNV  = targetRound;
+                uv.tongDiem = ts.tinhTongDiem();
+                uv.diemToan = ts.getDiemToan();
+                uv.diemLy   = ts.getDiemLy();
+                uv.diemHoa  = ts.getDiemHoa();
+                uv.sbd      = ts.getSoBaoDanh();
+
+                trackers[trIdx].dangGiu.push_back(uv);
+                daDuocGiu[i] = true;
+                coThayDoi = true;
+                break;
+            }
+        }
+
+        // Pha B (Defer / Reject): Mỗi ngành lọc giữ đúng `chiTieu` ứng viên mạnh nhất theo tiêu chí phụ DUT
+        for (size_t k = 0; k < trackers.size(); ++k) {
+            if ((int)trackers[k].dangGiu.size() > trackers[k].chiTieu) {
+                trackers[k].dangGiu.sort(cmpUngVienDUT);
+
+                Vector<UngVienXetTuyen> giuLai;
+                for (size_t m = 0; m < trackers[k].dangGiu.size(); ++m) {
+                    const UngVienXetTuyen& uv = trackers[k].dangGiu[m];
+                    if ((int)m < trackers[k].chiTieu) {
+                        giuLai.push_back(uv);
+                    } else {
+                        // Loại ứng viên dư chỉ tiêu -> chuyển sang xét NV kế tiếp ở vòng sau
+                        store.dsThiSinh[uv.tsIdx].getDsNguyenVong()[uv.nvIdx].trangThai = AdmissionConst::TT_NV_KHONG_TRUNG;
+                        daDuocGiu[uv.tsIdx] = false;
+                        nextRound[uv.tsIdx] = uv.thuTuNV + 1;
+                        coThayDoi = true;
+                    }
+                }
+                trackers[k].dangGiu = giuLai;
             }
         }
     }
 
-    // 5. Đánh dấu nguyện vọng còn lại là KHONG_TRUNG_TUYEN
-    for (size_t i = 0; i < store.dsThiSinh.size(); ++i) {
-        if (store.dsThiSinh[i].getNamTuyenSinh() == namTuyenSinh && !store.dsThiSinh[i].daTrungTuyen()) {
-            Vector<NguyenVong>& dsNV = store.dsThiSinh[i].getDsNguyenVong();
-            for (size_t j = 0; j < dsNV.size(); ++j) {
-                if (dsNV[j].trangThai == AdmissionConst::TT_NV_DANG_XET) {
-                    dsNV[j].trangThai = AdmissionConst::TT_NV_KHONG_TRUNG;
-                }
-            }
-        }
-    }
-
-    // 6. Chốt điểm chuẩn
+    // 5. Chính thức chốt trạng thái TRUNG TUYEN cho các ứng viên trụ lại sau vòng lọc ảo
     for (size_t k = 0; k < trackers.size(); ++k) {
-        if (trackers[k].daTuyen > 0) {
-            double minAdmittedScore = 30.0;
-            for (size_t m = 0; m < trackers[k].tsIndices.size(); ++m) {
-                int idx = trackers[k].tsIndices[m];
-                double s = store.dsThiSinh[idx].tinhTongDiem();
-                if (s < minAdmittedScore) minAdmittedScore = s;
+        if (!trackers[k].dangGiu.empty()) {
+            trackers[k].dangGiu.sort(cmpUngVienDUT);
+            double minAdmittedScore = trackers[k].dangGiu[0].tongDiem;
+            for (size_t m = 0; m < trackers[k].dangGiu.size(); ++m) {
+                const UngVienXetTuyen& uv = trackers[k].dangGiu[m];
+                ThiSinh& ts = store.dsThiSinh[uv.tsIdx];
+                ts.getDsNguyenVong()[uv.nvIdx].trangThai = AdmissionConst::TT_NV_TRUNG_TUYEN;
+                ts.setNganhTrungTuyen(trackers[k].maNganh);
+                ts.setNguyenVongTrungTuyen(uv.thuTuNV);
+                if (uv.tongDiem < minAdmittedScore) minAdmittedScore = uv.tongDiem;
             }
             trackers[k].diemChuanChot = minAdmittedScore;
         } else {
@@ -123,19 +202,27 @@ bool XetTuyenService::chayThuatToanXetTuyenVaChotDiemChuan(int namTuyenSinh) {
         }
     }
 
+    // 6. Đánh dấu nguyện vọng còn lại của thí sinh không trúng tuyển là KHONG_TRUNG_TUYEN
+    for (size_t i = 0; i < store.dsThiSinh.size(); ++i) {
+        if (store.dsThiSinh[i].getNamTuyenSinh() == namTuyenSinh && !store.dsThiSinh[i].daTrungTuyen()) {
+            Vector<NguyenVong>& dsNV = store.dsThiSinh[i].getDsNguyenVong();
+            for (size_t j = 0; j < dsNV.size(); ++j) {
+                if (dsNV[j].trangThai == AdmissionConst::TT_NV_DANG_XET) {
+                    dsNV[j].trangThai = AdmissionConst::TT_NV_KHONG_TRUNG;
+                }
+            }
+        }
+    }
+
     // 7. Phân lớp sinh hoạt và sinh MSSV DUT 9 số
     tuDongXepLopSinhHoatDUT(namTuyenSinh);
 
-    // 8. Đồng bộ kết quả lên MySQL
+    // 8. Đồng bộ kết quả lên MySQL qua tầng Repository
     if (store.db.isConnected()) {
+        NganhTheoKhoaHocRepository ntkRepo(store.db);
         store.db.beginTransaction();
         for (size_t k = 0; k < trackers.size(); ++k) {
-            stringstream ssDC;
-            ssDC << fixed << setprecision(2) << trackers[k].diemChuanChot;
-            string sqlN = "UPDATE `nganh_theo_khoa_hoc` SET `diemChuanChot`=" + ssDC.str() +
-                          " WHERE `namTuyenSinh`=" + to_string(namTuyenSinh) +
-                          " AND `maNganh`='" + store.db.escape(trackers[k].maNganh) + "';";
-            store.db.execute(sqlN);
+            ntkRepo.updateDiemChuanChot(namTuyenSinh, trackers[k].maNganh, trackers[k].diemChuanChot);
         }
         store.db.commit();
         tsSvc.luuDuLieuVaoMySQL();
@@ -151,10 +238,57 @@ string XetTuyenService::sinhMaSinhVienDUT(const string& maKhoaDUT, int nam, int 
     return ss.str();
 }
 
+bool XetTuyenService::kiemTraDatDiemSanTheoNganh(int namTuyenSinh, double tongDiem, const Vector<string>& dsMaNganh, double& outMinDiemSan) const {
+    NganhTheoKhoaHocService ntkSvc(store);
+    bool coNganh = false;
+    double minSan = store.diemSanMacDinh;
+    for (size_t i = 0; i < dsMaNganh.size(); ++i) {
+        if (dsMaNganh[i].empty()) continue;
+        double sanNganh = ntkSvc.layDiemSan(namTuyenSinh, dsMaNganh[i]);
+        if (!coNganh || sanNganh < minSan) {
+            minSan = sanNganh;
+            coNganh = true;
+        }
+    }
+    outMinDiemSan = coNganh ? minSan : store.diemSanMacDinh;
+    return (tongDiem + 1e-9 >= outMinDiemSan);
+}
+
+bool XetTuyenService::kiemTraDatDiemSanThiSinh(const ThiSinh& ts, double& outMinDiemSan) const {
+    Vector<string> dsMaNganh;
+    const Vector<NguyenVong>& dsNV = ts.getDsNguyenVong();
+    for (size_t i = 0; i < dsNV.size(); ++i) {
+        if (!dsNV[i].maNganh.empty()) {
+            dsMaNganh.push_back(dsNV[i].maNganh);
+        }
+    }
+    return kiemTraDatDiemSanTheoNganh(ts.getNamTuyenSinh(), ts.tinhTongDiem(), dsMaNganh, outMinDiemSan);
+}
+
 bool XetTuyenService::tuDongXepLopSinhHoatDUT(int namTuyenSinh) {
     int khoaHaiSo = namTuyenSinh % 100;
     KhoaService khoaSvc(store);
     NganhTheoKhoaHocService ntkSvc(store);
+
+    // Bộ đếm STT liên tục theo từng Mã Khoa chuẩn DUT để đảm bảo MSSV duy nhất toàn khoa
+    struct KhoaSttCounter {
+        string maKhoaDUT;
+        int nextStt;
+    };
+    Vector<KhoaSttCounter> khoaCounters;
+
+    auto layVaTangSttTheoKhoa = [&](const string& maKhoaDUT) -> int {
+        for (size_t c = 0; c < khoaCounters.size(); ++c) {
+            if (khoaCounters[c].maKhoaDUT == maKhoaDUT) {
+                return khoaCounters[c].nextStt++;
+            }
+        }
+        KhoaSttCounter item;
+        item.maKhoaDUT = maKhoaDUT;
+        item.nextStt = 2;
+        khoaCounters.push_back(item);
+        return 1;
+    };
 
     for (size_t n = 0; n < store.dsDanhMucNganh.size(); ++n) {
         string maNganh = store.dsDanhMucNganh[n].maNganh;
@@ -188,14 +322,14 @@ bool XetTuyenService::tuDongXepLopSinhHoatDUT(int namTuyenSinh) {
 
         for (int j = 0; j < N; ++j) {
             int idx = admittedIndices[j];
-            int sttTrongNganh = j + 1;
+            int sttTrongKhoa = layVaTangSttTheoKhoa(maKhoaDUT);
 
             int lopIndex = (j < cutoff)
                 ? ((j / (baseSize + 1)) + 1)
                 : (remainder + ((j - cutoff) / baseSize) + 1);
 
             string tenLop = to_string(khoaHaiSo) + tienTo + to_string(lopIndex);
-            string msv = sinhMaSinhVienDUT(maKhoaDUT, namTuyenSinh, sttTrongNganh);
+            string msv = sinhMaSinhVienDUT(maKhoaDUT, namTuyenSinh, sttTrongKhoa);
 
             store.dsThiSinh[idx].setLopSinhHoat(tenLop);
             store.dsThiSinh[idx].setMaSinhVien(msv);
@@ -266,10 +400,13 @@ ThongKeTrungTuyen XetTuyenService::tinhThongKeTrungTuyen(int namTuyenSinh) const
             tk.soTruot++;
             if (ts.kiemTraDiemLiet(store.diemLietHienTai)) {
                 tk.truotDiemLiet++;
-            } else if (ts.tinhTongDiem() < store.diemSanMacDinh) {
-                tk.truotDiemSan++;
             } else {
-                tk.truotDiemChuan++;
+                double minSan = store.diemSanMacDinh;
+                if (!kiemTraDatDiemSanThiSinh(ts, minSan)) {
+                    tk.truotDiemSan++;
+                } else {
+                    tk.truotDiemChuan++;
+                }
             }
         }
     }

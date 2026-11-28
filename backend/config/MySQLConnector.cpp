@@ -182,6 +182,8 @@ bool MySQLConnector::initSchemaAndTables() {
         "  `maTinh` VARCHAR(10) NOT NULL,"
         "  `tenTinh` VARCHAR(100) NOT NULL,"
         "  `loai` VARCHAR(50) DEFAULT 'Tinh',"
+        "  `ngayTao` DATETIME DEFAULT CURRENT_TIMESTAMP,"
+        "  `ngaySua` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,"
         "  PRIMARY KEY (`maTinh`)"
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
 
@@ -189,6 +191,8 @@ bool MySQLConnector::initSchemaAndTables() {
         "CREATE TABLE IF NOT EXISTS `gioi_tinh` ("
         "  `maGioiTinh` VARCHAR(10) NOT NULL,"
         "  `tenGioiTinh` VARCHAR(30) NOT NULL,"
+        "  `ngayTao` DATETIME DEFAULT CURRENT_TIMESTAMP,"
+        "  `ngaySua` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,"
         "  PRIMARY KEY (`maGioiTinh`)"
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
 
@@ -197,6 +201,8 @@ bool MySQLConnector::initSchemaAndTables() {
         "  `namTuyenSinh` INT NOT NULL,"
         "  `tenKhoaHoc` VARCHAR(100) NOT NULL,"
         "  `trangThai` VARCHAR(30) DEFAULT 'DANG TUYEN SINH',"
+        "  `ngayTao` DATETIME DEFAULT CURRENT_TIMESTAMP,"
+        "  `ngaySua` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,"
         "  PRIMARY KEY (`namTuyenSinh`)"
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
 
@@ -205,6 +211,8 @@ bool MySQLConnector::initSchemaAndTables() {
         "  `maKhoa` VARCHAR(10) NOT NULL,"
         "  `tenKhoa` VARCHAR(100) NOT NULL,"
         "  `maKhoaTheoChuanDUT` VARCHAR(10) NOT NULL,"
+        "  `ngayTao` DATETIME DEFAULT CURRENT_TIMESTAMP,"
+        "  `ngaySua` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,"
         "  PRIMARY KEY (`maKhoa`)"
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
 
@@ -214,6 +222,8 @@ bool MySQLConnector::initSchemaAndTables() {
         "  `tenNganh` VARCHAR(150) NOT NULL,"
         "  `maKhoa` VARCHAR(10) NOT NULL,"
         "  `tienToLop` VARCHAR(30) NOT NULL,"
+        "  `ngayTao` DATETIME DEFAULT CURRENT_TIMESTAMP,"
+        "  `ngaySua` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,"
         "  PRIMARY KEY (`maNganh`),"
         "  CONSTRAINT `fk_nganh_khoa` FOREIGN KEY (`maKhoa`) REFERENCES `khoa` (`maKhoa`) ON UPDATE CASCADE ON DELETE RESTRICT"
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
@@ -223,11 +233,14 @@ bool MySQLConnector::initSchemaAndTables() {
         "  `namTuyenSinh` INT NOT NULL,"
         "  `maNganh` VARCHAR(20) NOT NULL,"
         "  `chiTieu` INT NOT NULL DEFAULT 60,"
+        "  `soLop` INT NOT NULL DEFAULT 1,"
         "  `diemChuanChot` DOUBLE DEFAULT 0.0,"
         "  `diemSanToiThieu` DOUBLE DEFAULT 15.00,"
+        "  `ngayTao` DATETIME DEFAULT CURRENT_TIMESTAMP,"
+        "  `ngaySua` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,"
         "  PRIMARY KEY (`namTuyenSinh`, `maNganh`),"
         "  CONSTRAINT `fk_ntkh_khoa_hoc` FOREIGN KEY (`namTuyenSinh`) REFERENCES `khoa_hoc` (`namTuyenSinh`) ON UPDATE CASCADE ON DELETE CASCADE,"
-        "  CONSTRAINT `fk_ntkh_nganh` FOREIGN KEY (`maNganh`) REFERENCES `danh_muc_nganh` (`maNganh`) ON UPDATE CASCADE ON DELETE RESTRICT"
+        "  CONSTRAINT `fk_ntkh_nganh` FOREIGN KEY (`maNganh`) REFERENCES `danh_muc_nganh` (`maNganh`) ON UPDATE CASCADE ON DELETE CASCADE"
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
 
         // 7. Nguoi
@@ -237,6 +250,8 @@ bool MySQLConnector::initSchemaAndTables() {
         "  `ngaySinh` VARCHAR(20) NOT NULL,"
         "  `queQuan` VARCHAR(10) NOT NULL,"
         "  `gioiTinh` VARCHAR(10) NOT NULL,"
+        "  `ngayTao` DATETIME DEFAULT CURRENT_TIMESTAMP,"
+        "  `ngaySua` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,"
         "  PRIMARY KEY (`soCCCD`),"
         "  CONSTRAINT `fk_nguoi_queQuan` FOREIGN KEY (`queQuan`) REFERENCES `tinh_thanh` (`maTinh`) ON UPDATE CASCADE ON DELETE RESTRICT,"
         "  CONSTRAINT `fk_nguoi_gioiTinh` FOREIGN KEY (`gioiTinh`) REFERENCES `gioi_tinh` (`maGioiTinh`) ON UPDATE CASCADE ON DELETE RESTRICT"
@@ -269,6 +284,8 @@ bool MySQLConnector::initSchemaAndTables() {
         "  `thuTuNV` INT NOT NULL,"
         "  `maNganh` VARCHAR(20) NOT NULL,"
         "  `trangThai` VARCHAR(30) NOT NULL DEFAULT 'DANG XET',"
+        "  `ngayTao` DATETIME DEFAULT CURRENT_TIMESTAMP,"
+        "  `ngaySua` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,"
         "  PRIMARY KEY (`id`),"
         "  UNIQUE KEY `uk_thisinh_thuTuNV` (`soBaoDanh`, `thuTuNV`),"
         "  CONSTRAINT `fk_nv_thisinh` FOREIGN KEY (`soBaoDanh`) REFERENCES `thisinh` (`soBaoDanh`) ON UPDATE CASCADE ON DELETE CASCADE,"
@@ -280,6 +297,8 @@ bool MySQLConnector::initSchemaAndTables() {
         "  `khoa` VARCHAR(50) NOT NULL,"
         "  `giaTri` VARCHAR(255) NOT NULL,"
         "  `moTa` VARCHAR(255) DEFAULT NULL,"
+        "  `ngayTao` DATETIME DEFAULT CURRENT_TIMESTAMP,"
+        "  `ngaySua` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,"
         "  PRIMARY KEY (`khoa`)"
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"
     };
@@ -290,24 +309,70 @@ bool MySQLConnector::initSchemaAndTables() {
         }
     }
 
+    // Tự động nâng cấp (migration) cho CSDL cũ thiếu cột ngayTao/ngaySua/soLop hoặc FK CASCADE
+    migrateSchemaIfNeeded();
+
     // Seed du lieu mac dinh neu he thong trong
     seedDefaultData();
     return true;
 }
 
-bool MySQLConnector::seedDefaultData() {
+bool MySQLConnector::migrateSchemaIfNeeded() {
     if (!isConnected()) return false;
 
-    // Kiem tra xem da co tinh thanh chua
-    MYSQL_RES* res = query("SELECT COUNT(*) FROM `tinh_thanh`;");
-    if (res) {
-        MYSQL_ROW row = mysql_fetch_row(res);
-        if (row && row[0] && atoi(row[0]) > 0) {
-            freeResult(res);
-            return true; // Da co du lieu
+    auto hasColumn = [this](const std::string& table, const std::string& col) -> bool {
+        MYSQL_RES* r = query("SHOW COLUMNS FROM `" + table + "` LIKE '" + col + "';");
+        if (!r) return true; // Tranh alter nham neu loi truy van
+        bool exists = (mysql_num_rows(r) > 0);
+        freeResult(r);
+        return exists;
+    };
+
+    // 1. Đảm bảo đủ 2 cột audit timestamps (ngayTao, ngaySua) trên cả 10 bảng
+    const char* allTables[] = {
+        "tinh_thanh", "gioi_tinh", "khoa_hoc", "khoa", "danh_muc_nganh",
+        "nganh_theo_khoa_hoc", "nguoi", "thisinh", "nguyen_vong", "cau_hinh"
+    };
+    for (const char* tbl : allTables) {
+        if (!hasColumn(tbl, "ngayTao")) {
+            execute(std::string("ALTER TABLE `") + tbl + "` ADD COLUMN `ngayTao` DATETIME DEFAULT CURRENT_TIMESTAMP;");
         }
-        freeResult(res);
+        if (!hasColumn(tbl, "ngaySua")) {
+            execute(std::string("ALTER TABLE `") + tbl + "` ADD COLUMN `ngaySua` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;");
+        }
     }
+
+    // 2. Đảm bảo cột soLop trong nganh_theo_khoa_hoc (TASK-01)
+    if (!hasColumn("nganh_theo_khoa_hoc", "soLop")) {
+        if (execute("ALTER TABLE `nganh_theo_khoa_hoc` ADD COLUMN `soLop` INT NOT NULL DEFAULT 1 AFTER `chiTieu`;")) {
+            execute("UPDATE `nganh_theo_khoa_hoc` SET `soLop` = GREATEST(1, LEAST(3, CEIL(`chiTieu` / 30)));");
+        }
+    }
+
+    // 3. Đảm bảo fk_ntkh_nganh có ON DELETE CASCADE (BUG-05)
+    MYSQL_RES* fkRes = query(
+        "SELECT `DELETE_RULE` FROM `information_schema`.`REFERENTIAL_CONSTRAINTS` "
+        "WHERE `CONSTRAINT_SCHEMA` = DATABASE() "
+        "AND `TABLE_NAME` = 'nganh_theo_khoa_hoc' "
+        "AND `CONSTRAINT_NAME` = 'fk_ntkh_nganh';"
+    );
+    if (fkRes) {
+        MYSQL_ROW row = mysql_fetch_row(fkRes);
+        bool needFixFk = (row && row[0] && std::string(row[0]) != "CASCADE");
+        freeResult(fkRes);
+        if (needFixFk) {
+            execute("ALTER TABLE `nganh_theo_khoa_hoc` DROP FOREIGN KEY `fk_ntkh_nganh`;");
+            execute("ALTER TABLE `nganh_theo_khoa_hoc` ADD CONSTRAINT `fk_ntkh_nganh` "
+                    "FOREIGN KEY (`maNganh`) REFERENCES `danh_muc_nganh` (`maNganh`) "
+                    "ON UPDATE CASCADE ON DELETE CASCADE;");
+        }
+    }
+
+    return true;
+}
+
+bool MySQLConnector::seedDefaultData() {
+    if (!isConnected()) return false;
 
     beginTransaction();
 
@@ -380,20 +445,20 @@ bool MySQLConnector::seedDefaultData() {
             "(2026, 'Khoa 2026 (K26 - Dai hoc Chinh quy)', 'DANG TUYEN SINH'),"
             "(2025, 'Khoa 2025 (K25 - Dai hoc Chinh quy)', 'DA KET THUC');");
 
-    // 6. Seed Nganh theo khoa hoc K26
-    execute("INSERT IGNORE INTO `nganh_theo_khoa_hoc` (`namTuyenSinh`, `maNganh`, `chiTieu`, `diemChuanChot`, `diemSanToiThieu`) VALUES "
-            "(2026, '7480201B', 60,  0.0, 15.00),"
-            "(2026, '7480201',  120, 0.0, 15.00),"
-            "(2026, '7480201A', 60,  0.0, 15.00),"
-            "(2026, '7480106',  60,  0.0, 15.00),"
-            "(2026, '7520216',  90,  0.0, 15.00),"
-            "(2026, '7520201',  90,  0.0, 15.00),"
-            "(2026, '7520207A', 60,  0.0, 15.00),"
-            "(2026, '7520207',  90,  0.0, 15.00),"
-            "(2026, '7520114',  90,  0.0, 15.00),"
-            "(2026, '7520130',  90,  0.0, 15.00),"
-            "(2026, '7520301',  60,  0.0, 15.00),"
-            "(2026, '7580201',  60,  0.0, 15.00);");
+    // 6. Seed Nganh theo khoa hoc K26 (kem soLop chuan theo sql/04_seed_khoa_nganh.sql)
+    execute("INSERT IGNORE INTO `nganh_theo_khoa_hoc` (`namTuyenSinh`, `maNganh`, `chiTieu`, `soLop`, `diemChuanChot`, `diemSanToiThieu`) VALUES "
+            "(2026, '7480201B', 60,  2, 0.0, 15.00),"
+            "(2026, '7480201',  120, 3, 0.0, 15.00),"
+            "(2026, '7480201A', 60,  2, 0.0, 15.00),"
+            "(2026, '7480106',  60,  2, 0.0, 15.00),"
+            "(2026, '7520216',  90,  3, 0.0, 15.00),"
+            "(2026, '7520201',  90,  3, 0.0, 15.00),"
+            "(2026, '7520207A', 60,  2, 0.0, 15.00),"
+            "(2026, '7520207',  90,  3, 0.0, 15.00),"
+            "(2026, '7520114',  90,  3, 0.0, 15.00),"
+            "(2026, '7520130',  90,  3, 0.0, 15.00),"
+            "(2026, '7520301',  60,  2, 0.0, 15.00),"
+            "(2026, '7580201',  60,  2, 0.0, 15.00);");
 
     // 7. Seed Cau Hinh
     execute("INSERT IGNORE INTO `cau_hinh` (`khoa`, `giaTri`, `moTa`) VALUES "

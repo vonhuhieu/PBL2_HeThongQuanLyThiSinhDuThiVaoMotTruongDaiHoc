@@ -5,6 +5,8 @@
 #include "backend/common/Vector.h"
 #include "backend/entity/NganhTheoKhoaHoc.h"
 #include "backend/mapper/NganhTheoKhoaHocMapper.h"
+#include <sstream>
+#include <iomanip>
 
 class NganhTheoKhoaHocRepository {
 private:
@@ -41,6 +43,20 @@ public:
                      ", `diemSanToiThieu`=" + to_string(diemSan) +
                      " WHERE `namTuyenSinh`=" + to_string(nam) + " AND `maNganh`='" + db.escape(maNganh) + "';";
         return db.execute(sql);
+    }
+
+    bool updateChiTieu(int nam, const string& maNganh, int chiTieu) {
+        if (!db.isConnected()) return false;
+        return db.execute("UPDATE `nganh_theo_khoa_hoc` SET `chiTieu`=" + to_string(chiTieu) +
+                          " WHERE `namTuyenSinh`=" + to_string(nam) + " AND `maNganh`='" + db.escape(maNganh) + "';");
+    }
+
+    bool updateDiemChuanChot(int nam, const string& maNganh, double diemChuanChot) {
+        if (!db.isConnected()) return false;
+        stringstream ss;
+        ss << fixed << setprecision(2) << diemChuanChot;
+        return db.execute("UPDATE `nganh_theo_khoa_hoc` SET `diemChuanChot`=" + ss.str() +
+                          " WHERE `namTuyenSinh`=" + to_string(nam) + " AND `maNganh`='" + db.escape(maNganh) + "';");
     }
 
     bool removeByKey(int nam, const string& maNganh) {

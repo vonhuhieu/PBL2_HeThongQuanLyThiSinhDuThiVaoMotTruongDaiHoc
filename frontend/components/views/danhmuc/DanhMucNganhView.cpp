@@ -56,7 +56,8 @@ void RenderDanhMucNganhView(QuanLyThiSinh& ql, AppUIState& st) {
                             showAddNganhModal = true;
                         }
                         if (expNganh) {
-                            Vector<string> hd; hd.push_back("STT"); hd.push_back("Ma Nganh (PK)"); hd.push_back("Ten Nganh Dao Tao DUT"); hd.push_back("Khoa Truc Thuoc"); hd.push_back("Tien To Lop DUT"); hd.push_back("Mau Lop K26");
+                            string k2 = to_string(ql.getNamTuyenSinhHienHanh() % 100);
+                            Vector<string> hd; hd.push_back("STT"); hd.push_back("Ma Nganh (PK)"); hd.push_back("Ten Nganh Dao Tao DUT"); hd.push_back("Khoa Truc Thuoc"); hd.push_back("Tien To Lop DUT"); hd.push_back("Mau Lop K" + k2);
                             Vector<int> wd; wd.push_back(50); wd.push_back(110); wd.push_back(300); wd.push_back(120); wd.push_back(120); wd.push_back(150);
                             Vector<Vector<string>> rows;
                             for (size_t i = 0; i < ql.getDanhSachDanhMucNganh().size(); ++i) {
@@ -67,7 +68,7 @@ void RenderDanhMucNganhView(QuanLyThiSinh& ql, AppUIState& st) {
                                 r.push_back(dmn.tenNganh);
                                 r.push_back(dmn.maKhoa);
                                 r.push_back(dmn.tienToLop);
-                                r.push_back("26" + dmn.tienToLop + "1, 26" + dmn.tienToLop + "2");
+                                r.push_back(k2 + dmn.tienToLop + "1, " + k2 + dmn.tienToLop + "2");
                                 rows.push_back(r);
                             }
                             ql.xuatBangDuLieuExcel("data/BaoCao_DanhMuc_Nganh_DUT.xls", "DANH MUC NGANH TUYEN SINH CHUAN BO GD&DT", hd, wd, rows);
@@ -75,8 +76,11 @@ void RenderDanhMucNganhView(QuanLyThiSinh& ql, AppUIState& st) {
                             toastMsg = "Da xuat Excel: data/BaoCao_DanhMuc_Nganh_DUT.xls";
                         }
                         if (impNganh) {
+                            bool ok = ql.khoiTaoDuLieuMauMySQL();
+                            pagNganh.resetToFirstPage();
                             showToast = true;
-                            toastMsg = "Du lieu danh muc Nganh DUT da duoc dong bo chuan!";
+                            toastMsg = ok ? "Da import & dong bo danh muc Nganh DUT thanh cong!"
+                                          : "Loi: Khong the dong bo danh muc Nganh (kiem tra MySQL)!";
                         }
 
                         ImGui::Spacing();
@@ -150,7 +154,8 @@ void RenderDanhMucNganhView(QuanLyThiSinh& ql, AppUIState& st) {
                                     AlignAndRenderCenter(dmn.tienToLop, ImVec4(1.0f, 0.85f, 0.3f, 1.0f));
 
                                     ImGui::TableSetColumnIndex(5);
-                                    AlignAndRenderCenter("26" + dmn.tienToLop + "1, 26" + dmn.tienToLop + "2", ImVec4(0.2f, 0.95f, 0.4f, 1.0f));
+                                    string k2Row = to_string(ql.getNamTuyenSinhHienHanh() % 100);
+                                    AlignAndRenderCenter(k2Row + dmn.tienToLop + "1, " + k2Row + dmn.tienToLop + "2", ImVec4(0.2f, 0.95f, 0.4f, 1.0f));
 
                                     ImGui::TableSetColumnIndex(6);
                                     bool vClk = false, eClk = false, dClk = false;

@@ -1,4 +1,5 @@
 #include "backend/service/DanhMucNganhService.h"
+#include "backend/repository/DanhMucNganhRepository.h"
 #include "backend/common/Utils.h"
 
 int DanhMucNganhService::timViTri(const string& maNganh) const {
@@ -36,11 +37,7 @@ bool DanhMucNganhService::them(const DanhMucNganh& dmn) {
     }
     store.dsDanhMucNganh.insert(0, dmn);
     if (store.db.isConnected()) {
-        string sql = "INSERT INTO `danh_muc_nganh` (`maNganh`, `tenNganh`, `maKhoa`, `tienToLop`) VALUES ('" +
-                     store.db.escape(dmn.maNganh) + "', '" + store.db.escape(dmn.tenNganh) + "', '" +
-                     store.db.escape(dmn.maKhoa) + "', '" + store.db.escape(dmn.tienToLop) + "') " +
-                     "ON DUPLICATE KEY UPDATE `tenNganh`=VALUES(`tenNganh`), `maKhoa`=VALUES(`maKhoa`), `tienToLop`=VALUES(`tienToLop`);";
-        store.db.execute(sql);
+        DanhMucNganhRepository(store.db).save(dmn);
     }
     return true;
 }
@@ -51,10 +48,7 @@ bool DanhMucNganhService::capNhat(const DanhMucNganh& dmn) {
             store.dsDanhMucNganh.erase(i);
             store.dsDanhMucNganh.insert(0, dmn);
             if (store.db.isConnected()) {
-                string sql = "UPDATE `danh_muc_nganh` SET `tenNganh`='" + store.db.escape(dmn.tenNganh) + "', " +
-                             "`maKhoa`='" + store.db.escape(dmn.maKhoa) + "', `tienToLop`='" + store.db.escape(dmn.tienToLop) + "' " +
-                             "WHERE `maNganh`='" + store.db.escape(dmn.maNganh) + "';";
-                store.db.execute(sql);
+                DanhMucNganhRepository(store.db).update(dmn);
             }
             return true;
         }
@@ -73,7 +67,7 @@ bool DanhMucNganhService::xoa(const string& maNganh) {
     for (size_t i = 0; i < store.dsDanhMucNganh.size(); ++i) {
         if (store.dsDanhMucNganh[i].maNganh == maNganh) {
             if (store.db.isConnected()) {
-                if (!store.db.execute("DELETE FROM `danh_muc_nganh` WHERE `maNganh`='" + store.db.escape(maNganh) + "';")) {
+                if (!DanhMucNganhRepository(store.db).removeById(maNganh)) {
                     return false;
                 }
             }

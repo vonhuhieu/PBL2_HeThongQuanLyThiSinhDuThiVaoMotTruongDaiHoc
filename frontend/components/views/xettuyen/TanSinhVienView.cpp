@@ -45,10 +45,13 @@ void RenderTanSinhVienView(QuanLyThiSinh& ql, AppUIState& st) {
                         cfgTSV.showImport = false;
                         RenderCommonActionToolbar("tansv", cfgTSV, addTSV, expTSV, impTSV);
                         if (addTSV) {
-                            showAddModal = true;
+                            st.prepareAddThiSinh(ql);
                         }
                         if (expTSV) {
-                            ql.xuatBaoCaoTrungTuyenDUT("data/BaoCao_TanSinhVien_DUT_K" + to_string(ql.getNamTuyenSinhHienHanh() % 100) + ".txt", ql.getNamTuyenSinhHienHanh());
+                            int namExp = (namLoc > 0) ? namLoc : ql.getNamTuyenSinhHienHanh();
+                            string namSuffix = (namLoc > 0) ? ("K" + to_string(namLoc % 100)) : "TatCaKhoa";
+                            string namTitle  = (namLoc > 0) ? ("KHOA " + to_string(namLoc)) : "TAT CA CAC KHOA";
+                            ql.xuatBaoCaoTrungTuyenDUT("data/BaoCao_TanSinhVien_DUT_" + namSuffix + ".txt", namExp);
                             Vector<string> hd;
                             hd.push_back("STT"); hd.push_back("Ma Sinh Vien DUT"); hd.push_back("Ho va Ten");
                             hd.push_back("Lop Sinh Hoat"); hd.push_back("Nganh Trung Tuyen"); hd.push_back("Khoa");
@@ -84,8 +87,8 @@ void RenderTanSinhVienView(QuanLyThiSinh& ql, AppUIState& st) {
                                 r.push_back(bDiem);
                                 rows.push_back(r);
                             }
-                            ql.xuatBangDuLieuExcel("data/BaoCao_TanSinhVien_DUT_K" + to_string(ql.getNamTuyenSinhHienHanh() % 100) + ".xls",
-                                                  "DANH SACH TAN SINH VIEN DUT KHOA " + to_string(ql.getNamTuyenSinhHienHanh()),
+                            ql.xuatBangDuLieuExcel("data/BaoCao_TanSinhVien_DUT_" + namSuffix + ".xls",
+                                                  "DANH SACH TAN SINH VIEN DUT " + namTitle,
                                                   hd, wd, rows);
                             showToast = true;
                             toastMsg = "Xuat danh sach Tan sinh vien DUT Excel thanh cong!";

@@ -56,8 +56,11 @@ void RenderTinhThanhView(QuanLyThiSinh& ql, AppUIState& st) {
                             toastMsg = "Da xuat Excel: data/BaoCao_DanhMuc_TinhThanh.xls";
                         }
                         if (impTT) {
+                            bool ok = ql.khoiTaoDuLieuMauMySQL();
+                            pagTinhThanh.resetToFirstPage();
                             showToast = true;
-                            toastMsg = "Du lieu 34 Tinh / Thanh pho da duoc dong bo!";
+                            toastMsg = ok ? "Da import & dong bo danh muc Tinh / Thanh pho thanh cong!"
+                                          : "Loi: Khong the dong bo danh muc Tinh / Thanh pho (kiem tra MySQL)!";
                         }
 
                         ImGui::Spacing();

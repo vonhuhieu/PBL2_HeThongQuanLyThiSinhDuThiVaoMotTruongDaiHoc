@@ -105,6 +105,9 @@ void QuanLyThiSinh::sapXepTheoSBDTangDan() { thiSinhService.sapXepTheoSBDTangDan
 bool QuanLyThiSinh::chayThuatToanXetTuyenVaChotDiemChuan(int namTuyenSinh) { return xetTuyenService.chayThuatToanXetTuyenVaChotDiemChuan(namTuyenSinh); }
 bool QuanLyThiSinh::tuDongXepLopSinhHoatDUT(int namTuyenSinh) { return xetTuyenService.tuDongXepLopSinhHoatDUT(namTuyenSinh); }
 string QuanLyThiSinh::sinhMaSinhVienDUT(const string& maKhoaDUT, int nam, int stt) const { return xetTuyenService.sinhMaSinhVienDUT(maKhoaDUT, nam, stt); }
+double QuanLyThiSinh::layDiemSanNganh(int nam, const string& maNganh) const { return nganhTheoKhoaHocService.layDiemSan(nam, maNganh); }
+bool QuanLyThiSinh::kiemTraDatDiemSanTheoNganh(int namTuyenSinh, double tongDiem, const Vector<string>& dsMaNganh, double& outMinDiemSan) const { return xetTuyenService.kiemTraDatDiemSanTheoNganh(namTuyenSinh, tongDiem, dsMaNganh, outMinDiemSan); }
+bool QuanLyThiSinh::kiemTraDatDiemSanThiSinh(const ThiSinh& ts, double& outMinDiemSan) const { return xetTuyenService.kiemTraDatDiemSanThiSinh(ts, outMinDiemSan); }
 
 // 7. Cấu hình & Thống kê
 int QuanLyThiSinh::getNamTuyenSinhHienHanh() const { return cauHinhService.getNamTuyenSinhHienHanh(); }

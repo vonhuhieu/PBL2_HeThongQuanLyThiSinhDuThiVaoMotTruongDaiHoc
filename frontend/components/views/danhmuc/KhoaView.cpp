@@ -39,6 +39,7 @@ void RenderKhoaView(QuanLyThiSinh& ql, AppUIState& st) {
                             showAddKhoaModal = true;
                         }
                         if (expKhoa) {
+                            string k2 = to_string(ql.getNamTuyenSinhHienHanh() % 100);
                             Vector<string> hd; hd.push_back("STT"); hd.push_back("Ma Khoa (PK)"); hd.push_back("Ten Khoa Dao Tao DUT"); hd.push_back("Ma Dinh Danh DUT"); hd.push_back("Quy Uoc Ma SV");
                             Vector<int> wd; wd.push_back(50); wd.push_back(120); wd.push_back(280); wd.push_back(140); wd.push_back(180);
                             Vector<Vector<string>> rows;
@@ -49,7 +50,7 @@ void RenderKhoaView(QuanLyThiSinh& ql, AppUIState& st) {
                                 r.push_back(k.maKhoa);
                                 r.push_back(k.tenKhoa);
                                 r.push_back(k.maKhoaTheoChuanDUT);
-                                r.push_back(k.maKhoaTheoChuanDUT + "26xxxx");
+                                r.push_back(k.maKhoaTheoChuanDUT + k2 + "xxxx");
                                 rows.push_back(r);
                             }
                             ql.xuatBangDuLieuExcel("data/BaoCao_DanhMuc_Khoa_DUT.xls", "DANH MUC KHOA DAO TAO DAI HOC BACH KHOA", hd, wd, rows);
@@ -57,8 +58,11 @@ void RenderKhoaView(QuanLyThiSinh& ql, AppUIState& st) {
                             toastMsg = "Da xuat Excel: data/BaoCao_DanhMuc_Khoa_DUT.xls";
                         }
                         if (impKhoa) {
+                            bool ok = ql.khoiTaoDuLieuMauMySQL();
+                            pagKhoa.resetToFirstPage();
                             showToast = true;
-                            toastMsg = "Du lieu danh muc Khoa DUT da duoc dong bo chuan!";
+                            toastMsg = ok ? "Da import & dong bo danh muc Khoa DUT thanh cong!"
+                                          : "Loi: Khong the dong bo danh muc Khoa (kiem tra MySQL)!";
                         }
 
                         ImGui::Spacing();
@@ -126,7 +130,7 @@ void RenderKhoaView(QuanLyThiSinh& ql, AppUIState& st) {
                                     AlignAndRenderCenter(k.maKhoaTheoChuanDUT, ImVec4(0.4f, 0.8f, 1.0f, 1.0f));
 
                                     ImGui::TableSetColumnIndex(4);
-                                    AlignAndRenderCenter(k.maKhoaTheoChuanDUT + "26xxxx", ImVec4(0.2f, 0.95f, 0.4f, 1.0f));
+                                    AlignAndRenderCenter(k.maKhoaTheoChuanDUT + to_string(ql.getNamTuyenSinhHienHanh() % 100) + "xxxx", ImVec4(0.2f, 0.95f, 0.4f, 1.0f));
 
                                     ImGui::TableSetColumnIndex(5);
                                     bool vClk = false, eClk = false, dClk = false;

@@ -125,9 +125,7 @@ void RenderThuKhoaPhoDiemView(QuanLyThiSinh& ql, AppUIState& st) {
                             char lietLbl[80];
                             sprintf(lietLbl, "  - Bi diem liet (co mon <= %.2f):", ql.getDiemLiet());
                             veThanhTyLe(lietLbl, tk.truotDiemLiet, tk.soTruot, ImVec4(0.95f, 0.28f, 0.28f, 1.0f), 14.0f);
-                            char sanLbl[80];
-                            sprintf(sanLbl, "  - Khong dat diem san (< %.2f):", ql.getDiemSan());
-                            veThanhTyLe(sanLbl, tk.truotDiemSan, tk.soTruot, ImVec4(0.95f, 0.60f, 0.22f, 1.0f), 14.0f);
+                            veThanhTyLe("  - Khong dat diem san nganh:", tk.truotDiemSan, tk.soTruot, ImVec4(0.95f, 0.60f, 0.22f, 1.0f), 14.0f);
                             veThanhTyLe("  - Khong du diem chuan / Het chi tieu:", tk.truotDiemChuan, tk.soTruot, ImVec4(0.90f, 0.80f, 0.25f, 1.0f), 14.0f);
                         }
                         ImGui::EndChild();

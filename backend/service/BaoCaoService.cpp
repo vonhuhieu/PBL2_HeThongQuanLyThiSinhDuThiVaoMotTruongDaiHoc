@@ -267,13 +267,15 @@ bool BaoCaoService::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhP
 
         string kqStyle = "DataCenter";
         string kqText = "Dang xet tuyen";
+        double minSanExcel = store.diemSanMacDinh;
+        XetTuyenService xtSvcExcel(store);
         if (ts.daTrungTuyen()) {
             kqStyle = "DataPass";
             kqText = "TRUNG TUYEN (NV" + to_string(ts.getNguyenVongTrungTuyen()) + ")";
         } else if (ts.kiemTraDiemLiet(store.diemLietHienTai)) {
             kqStyle = "DataFail";
             kqText = "Diem liet";
-        } else if (ts.tinhTongDiem() < store.diemSanMacDinh) {
+        } else if (!xtSvcExcel.kiemTraDatDiemSanThiSinh(ts, minSanExcel)) {
             kqStyle = "DataFail";
             kqText = "Khong dat diem san";
         } else {

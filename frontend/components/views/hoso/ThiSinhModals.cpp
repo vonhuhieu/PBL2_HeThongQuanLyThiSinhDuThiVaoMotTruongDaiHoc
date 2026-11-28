@@ -190,17 +190,22 @@ void RenderThiSinhModals(QuanLyThiSinh& ql, AppUIState& st) {
 
             double tongDiem = formToan + formLy + formHoa;
             bool liet = (formToan <= ql.getDiemLiet() || formLy <= ql.getDiemLiet() || formHoa <= ql.getDiemLiet());
-            bool duSan = (!liet && tongDiem >= ql.getDiemSan());
+            Vector<string> dsNganhAdd;
+            if (!formNV1.empty()) dsNganhAdd.push_back(formNV1);
+            if (!formNV2.empty()) dsNganhAdd.push_back(formNV2);
+            if (!formNV3.empty()) dsNganhAdd.push_back(formNV3);
+            double minSanAdd = ql.getDiemSan();
+            bool duSan = (!liet && ql.kiemTraDatDiemSanTheoNganh(ql.getNamTuyenSinhHienHanh(), tongDiem, dsNganhAdd, minSanAdd));
 
             if (liet) {
                 ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "Tong Diem: %.2f  |  Trang Thai: [!] BI DIEM LIET (Co mon <= %.2f - Khong du dieu kien)",
                     tongDiem, ql.getDiemLiet());
             } else if (!duSan) {
                 ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.25f, 1.0f), "Tong Diem: %.2f  |  Trang Thai: [!] KHONG DAT DIEM SAN (Toi thieu %.2f - Khong du dieu kien)",
-                    tongDiem, ql.getDiemSan());
+                    tongDiem, minSanAdd);
             } else {
                 ImGui::TextColored(ImVec4(0.35f, 0.95f, 0.55f, 1.0f), "Tong Diem: %.2f  |  Trang Thai: [OK] DU DIEU KIEN XET TUYEN (San >= %.2f - Dang cho quet)",
-                    tongDiem, ql.getDiemSan());
+                    tongDiem, minSanAdd);
             }
 
             if (!formErrorMsg.empty()) {
@@ -437,17 +442,24 @@ void RenderThiSinhModals(QuanLyThiSinh& ql, AppUIState& st) {
 
             double tongDiemEd = formToan + formLy + formHoa;
             bool lietEd = (formToan <= ql.getDiemLiet() || formLy <= ql.getDiemLiet() || formHoa <= ql.getDiemLiet());
-            bool duSanEd = (!lietEd && tongDiemEd >= ql.getDiemSan());
+            Vector<string> dsNganhEd;
+            if (!formNV1.empty()) dsNganhEd.push_back(formNV1);
+            if (!formNV2.empty()) dsNganhEd.push_back(formNV2);
+            if (!formNV3.empty()) dsNganhEd.push_back(formNV3);
+            int editTsIdx = ql.timViTriTheoSBD(selectedSBD);
+            int namTSEd = (editTsIdx != -1) ? ql.getDanhSach()[editTsIdx].getNamTuyenSinh() : ql.getNamTuyenSinhHienHanh();
+            double minSanEd = ql.getDiemSan();
+            bool duSanEd = (!lietEd && ql.kiemTraDatDiemSanTheoNganh(namTSEd, tongDiemEd, dsNganhEd, minSanEd));
 
             if (lietEd) {
                 ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "Tong Diem: %.2f  |  Trang Thai: [!] BI DIEM LIET (Co mon <= %.2f - Khong du dieu kien)",
                     tongDiemEd, ql.getDiemLiet());
             } else if (!duSanEd) {
                 ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.25f, 1.0f), "Tong Diem: %.2f  |  Trang Thai: [!] KHONG DAT DIEM SAN (Toi thieu %.2f - Khong du dieu kien)",
-                    tongDiemEd, ql.getDiemSan());
+                    tongDiemEd, minSanEd);
             } else {
                 ImGui::TextColored(ImVec4(0.35f, 0.95f, 0.55f, 1.0f), "Tong Diem: %.2f  |  Trang Thai: [OK] DU DIEU KIEN XET TUYEN (San >= %.2f - Dang cho quet)",
-                    tongDiemEd, ql.getDiemSan());
+                    tongDiemEd, minSanEd);
             }
 
             if (!formErrorMsg.empty()) {
@@ -750,7 +762,8 @@ void RenderThiSinhModals(QuanLyThiSinh& ql, AppUIState& st) {
 
                 double tongDiemDt = sel.tinhTongDiem();
                 bool lietDt = sel.kiemTraDiemLiet(ql.getDiemLiet());
-                bool duSanDt = (!lietDt && tongDiemDt >= ql.getDiemSan());
+                double minSanDt = ql.getDiemSan();
+                bool duSanDt = (!lietDt && ql.kiemTraDatDiemSanThiSinh(sel, minSanDt));
 
                 string kqStr;
                 ImVec4 kqColor;
@@ -761,7 +774,9 @@ void RenderThiSinhModals(QuanLyThiSinh& ql, AppUIState& st) {
                     kqStr = "BI DIEM LIET";
                     kqColor = ImVec4(1.0f, 0.35f, 0.35f, 1.0f);
                 } else if (!duSanDt) {
-                    kqStr = "KHONG DAT DIEM SAN";
+                    char bufSanDt[64];
+                    sprintf(bufSanDt, "KHONG DAT DIEM SAN (San toi thieu NV: %.2f)", minSanDt);
+                    kqStr = bufSanDt;
                     kqColor = ImVec4(1.0f, 0.65f, 0.25f, 1.0f);
                 } else {
                     bool coNVDangXet = false;

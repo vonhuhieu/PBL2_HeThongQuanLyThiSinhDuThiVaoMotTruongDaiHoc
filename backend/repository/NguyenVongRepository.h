@@ -12,11 +12,41 @@ private:
 public:
     explicit NguyenVongRepository(MySQLConnector& connector) : db(connector) {}
 
+    Vector<NguyenVong> findAll() {
+        Vector<NguyenVong> result;
+        if (!db.isConnected()) return result;
+        MYSQL_RES* res = db.query("SELECT `id`, `soBaoDanh`, `thuTuNV`, `maNganh`, `trangThai` FROM `nguyen_vong` ORDER BY `soBaoDanh` ASC, `thuTuNV` ASC;");
+        if (res) {
+            MYSQL_ROW row;
+            while ((row = mysql_fetch_row(res))) result.push_back(NguyenVongMapper::fromRow(row));
+            db.freeResult(res);
+        }
+        return result;
+    }
+
     Vector<NguyenVong> findBySBD(const string& sbd) {
         Vector<NguyenVong> result;
         if (!db.isConnected()) return result;
         MYSQL_RES* res = db.query("SELECT `id`, `soBaoDanh`, `thuTuNV`, `maNganh`, `trangThai` FROM `nguyen_vong` WHERE `soBaoDanh`='" +
                                   db.escape(sbd) + "' ORDER BY `thuTuNV` ASC;");
+        if (res) {
+            MYSQL_ROW row;
+            while ((row = mysql_fetch_row(res))) result.push_back(NguyenVongMapper::fromRow(row));
+            db.freeResult(res);
+        }
+        return result;
+    }
+
+    Vector<NguyenVong> findBySBDList(const Vector<string>& sbdList) {
+        Vector<NguyenVong> result;
+        if (!db.isConnected() || sbdList.empty()) return result;
+        string inClause;
+        for (size_t i = 0; i < sbdList.size(); ++i) {
+            if (i > 0) inClause += ",";
+            inClause += "'" + db.escape(sbdList[i]) + "'";
+        }
+        MYSQL_RES* res = db.query("SELECT `id`, `soBaoDanh`, `thuTuNV`, `maNganh`, `trangThai` FROM `nguyen_vong` WHERE `soBaoDanh` IN (" +
+                                  inClause + ") ORDER BY `soBaoDanh` ASC, `thuTuNV` ASC;");
         if (res) {
             MYSQL_ROW row;
             while ((row = mysql_fetch_row(res))) result.push_back(NguyenVongMapper::fromRow(row));

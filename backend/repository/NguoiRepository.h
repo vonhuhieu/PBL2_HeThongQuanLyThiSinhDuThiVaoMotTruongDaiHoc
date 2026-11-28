@@ -21,6 +21,16 @@ public:
         return db.execute(sql);
     }
 
+    bool update(const Nguoi& ng) {
+        if (!db.isConnected()) return false;
+        string sql = "UPDATE `nguoi` SET `hoTen`='" + db.escape(ng.getHoTen()) + "', " +
+                     "`ngaySinh`='" + db.escape(ng.getNgaySinh()) + "', " +
+                     "`queQuan`='" + db.escape(ng.getQueQuan()) + "', " +
+                     "`gioiTinh`='" + db.escape(ng.getGioiTinh()) + "' " +
+                     "WHERE `soCCCD`='" + db.escape(ng.getSoCCCD()) + "';";
+        return db.execute(sql);
+    }
+
     bool removeByCCCD(const string& soCCCD) {
         if (!db.isConnected()) return false;
         return db.execute("DELETE FROM `nguoi` WHERE `soCCCD`='" + db.escape(soCCCD) + "';");

@@ -17,6 +17,7 @@ public:
     int    layChiTieu(int nam, const string& maNganh) const;
     int    laySoLop(int nam, const string& maNganh) const;
     double layDiemChuan(int nam, const string& maNganh) const;
+    double layDiemSan(int nam, const string& maNganh) const;
 
     bool them(const NganhTheoKhoaHoc& ntk);
     bool capNhatChiTieu(int nam, const string& maNganh, int chiTieuMoi);

@@ -21,7 +21,7 @@ public:
         double ly = row[8] ? Utils::toDouble(row[8]) : 0.0;
         double hoa = row[9] ? Utils::toDouble(row[9]) : 0.0;
 
-        ThiSinh ts(sbd, cccd, hoTen, ngaySinh, queQuan, gioiTinh, toan, ly, hoa, nam);
+        ThiSinh ts(cccd, hoTen, ngaySinh, queQuan, gioiTinh, sbd, toan, ly, hoa, nam);
         if (row[10]) ts.setMaSinhVien(row[10]);
         if (row[11]) ts.setLopSinhHoat(row[11]);
         if (row[12]) ts.setNganhTrungTuyen(row[12]);

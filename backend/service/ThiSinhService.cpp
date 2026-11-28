@@ -10,6 +10,9 @@
 #include "backend/repository/DanhMucNganhRepository.h"
 #include "backend/repository/KhoaHocRepository.h"
 #include "backend/repository/NganhTheoKhoaHocRepository.h"
+#include "backend/repository/NguoiRepository.h"
+#include "backend/repository/ThiSinhRepository.h"
+#include "backend/repository/NguyenVongRepository.h"
 #include "backend/common/Utils.h"
 #include <sstream>
 #include <iomanip>
@@ -67,48 +70,7 @@ bool ThiSinhService::docDuLieuTuMySQL() {
 
     CauHinhService(store).docCauHinhTuMySQL();
 
-    MYSQL_RES* resTS = store.db.query(
-        "SELECT ts.soBaoDanh, n.soCCCD, n.hoTen, n.ngaySinh, n.queQuan, n.gioiTinh, "
-        "       ts.namTuyenSinh, ts.diemToan, ts.diemLy, ts.diemHoa, "
-        "       ts.maSinhVien, ts.lopSinhHoat, ts.nganhTrungTuyen, ts.nguyenVongTrungTuyen, "
-        "       ts.ngayTao, ts.ngaySua "
-        "FROM `thisinh` ts "
-        "JOIN `nguoi` n ON ts.soCCCD = n.soCCCD "
-        "ORDER BY ts.soBaoDanh ASC;"
-    );
-    if (resTS) {
-        store.dsThiSinh.clear();
-        MYSQL_ROW row;
-        while ((row = mysql_fetch_row(resTS))) {
-            string sbd   = row[0] ? row[0] : "";
-            string cccd  = row[1] ? row[1] : "";
-            string ten   = row[2] ? row[2] : "";
-            string ns    = row[3] ? row[3] : "";
-            string que   = row[4] ? row[4] : "";
-            string gt    = row[5] ? row[5] : "";
-            int nam      = row[6] ? atoi(row[6]) : AdmissionConst::NAM_TUYEN_SINH_MAC_DINH;
-            double dToan = row[7] ? Utils::toDouble(row[7]) : 0.0;
-            double dLy   = row[8] ? Utils::toDouble(row[8]) : 0.0;
-            double dHoa  = row[9] ? Utils::toDouble(row[9]) : 0.0;
-            string msv   = row[10] ? row[10] : "";
-            string lsh   = row[11] ? row[11] : "";
-            string ntt   = row[12] ? row[12] : "";
-            int nvtt     = row[13] ? atoi(row[13]) : 0;
-            string nt    = row[14] ? row[14] : "";
-            string nsua  = row[15] ? row[15] : "";
-
-            ThiSinh ts(cccd, ten, ns, que, gt, sbd, dToan, dLy, dHoa, nam);
-            ts.setMaSinhVien(msv);
-            ts.setLopSinhHoat(lsh);
-            ts.setNganhTrungTuyen(ntt);
-            ts.setNguyenVongTrungTuyen(nvtt);
-            ts.setNgayTao(nt);
-            ts.setNgaySua(nsua);
-            store.dsThiSinh.push_back(ts);
-        }
-        store.db.freeResult(resTS);
-    }
-
+    store.dsThiSinh = ThiSinhRepository(store.db).findAllJoined();
     NguyenVongService(store).docTatCaTuMySQL();
     return true;
 }
@@ -121,55 +83,18 @@ bool ThiSinhService::luuDuLieuVaoMySQL() {
 
     TinhThanhService tinhSvc(store);
     GioiTinhService gtSvc(store);
+    NguoiRepository nguoiRepo(store.db);
+    ThiSinhRepository tsRepo(store.db);
+    NguyenVongRepository nvRepo(store.db);
 
     for (size_t i = 0; i < store.dsThiSinh.size(); ++i) {
-        const ThiSinh& ts = store.dsThiSinh[i];
-        string maQue = tinhSvc.layMa(ts.getQueQuan());
-        string maGT = gtSvc.layMa(ts.getGioiTinh());
+        ThiSinh chuanHoa = store.dsThiSinh[i];
+        chuanHoa.setQueQuan(tinhSvc.layMa(chuanHoa.getQueQuan()));
+        chuanHoa.setGioiTinh(gtSvc.layMa(chuanHoa.getGioiTinh()));
 
-        string sqlNguoi = "INSERT INTO `nguoi` (`soCCCD`, `hoTen`, `ngaySinh`, `queQuan`, `gioiTinh`) VALUES ('" +
-                          store.db.escape(ts.getSoCCCD()) + "', '" +
-                          store.db.escape(ts.getHoTen()) + "', '" +
-                          store.db.escape(ts.getNgaySinh()) + "', '" +
-                          store.db.escape(maQue) + "', '" +
-                          store.db.escape(maGT) + "') " +
-                          "ON DUPLICATE KEY UPDATE `hoTen`=VALUES(`hoTen`), `ngaySinh`=VALUES(`ngaySinh`), "
-                          "`queQuan`=VALUES(`queQuan`), `gioiTinh`=VALUES(`gioiTinh`);";
-        store.db.execute(sqlNguoi);
-
-        stringstream ssToan, ssLy, ssHoa, ssNamTS;
-        ssToan << fixed << setprecision(2) << ts.getDiemToan();
-        ssLy << fixed << setprecision(2) << ts.getDiemLy();
-        ssHoa << fixed << setprecision(2) << ts.getDiemHoa();
-        ssNamTS << ts.getNamTuyenSinh();
-
-        string msvVal = ts.getMaSinhVien().empty() ? "NULL" : ("'" + store.db.escape(ts.getMaSinhVien()) + "'");
-        string lshVal = ts.getLopSinhHoat().empty() ? "NULL" : ("'" + store.db.escape(ts.getLopSinhHoat()) + "'");
-        string nttVal = ts.getNganhTrungTuyen().empty() ? "NULL" : ("'" + store.db.escape(ts.getNganhTrungTuyen()) + "'");
-        string nvttVal = to_string(ts.getNguyenVongTrungTuyen());
-
-        string sqlTS = "INSERT INTO `thisinh` (`soBaoDanh`, `soCCCD`, `namTuyenSinh`, `diemToan`, `diemLy`, `diemHoa`, "
-                       "`maSinhVien`, `lopSinhHoat`, `nganhTrungTuyen`, `nguyenVongTrungTuyen`) VALUES ('" +
-                       store.db.escape(ts.getSoBaoDanh()) + "', '" +
-                       store.db.escape(ts.getSoCCCD()) + "', " +
-                       ssNamTS.str() + ", " +
-                       ssToan.str() + ", " + ssLy.str() + ", " + ssHoa.str() + ", " +
-                       msvVal + ", " + lshVal + ", " + nttVal + ", " + nvttVal + ") " +
-                       "ON DUPLICATE KEY UPDATE `namTuyenSinh`=VALUES(`namTuyenSinh`), `diemToan`=VALUES(`diemToan`), "
-                       "`diemLy`=VALUES(`diemLy`), `diemHoa`=VALUES(`diemHoa`), `maSinhVien`=VALUES(`maSinhVien`), "
-                       "`lopSinhHoat`=VALUES(`lopSinhHoat`), `nganhTrungTuyen`=VALUES(`nganhTrungTuyen`), `nguyenVongTrungTuyen`=VALUES(`nguyenVongTrungTuyen`);";
-        store.db.execute(sqlTS);
-
-        store.db.execute("DELETE FROM `nguyen_vong` WHERE `soBaoDanh`='" + store.db.escape(ts.getSoBaoDanh()) + "';");
-        const Vector<NguyenVong>& dsNV = ts.getDsNguyenVong();
-        for (size_t j = 0; j < dsNV.size(); ++j) {
-            string sqlNV = "INSERT INTO `nguyen_vong` (`soBaoDanh`, `thuTuNV`, `maNganh`, `trangThai`) VALUES ('" +
-                           store.db.escape(ts.getSoBaoDanh()) + "', " +
-                           to_string(dsNV[j].thuTuNV) + ", '" +
-                           store.db.escape(dsNV[j].maNganh) + "', '" +
-                           store.db.escape(dsNV[j].trangThai) + "');";
-            store.db.execute(sqlNV);
-        }
+        nguoiRepo.upsert(chuanHoa);
+        tsRepo.upsert(chuanHoa, false);
+        nvRepo.replaceForSBD(chuanHoa.getSoBaoDanh(), chuanHoa.getDsNguyenVong());
     }
 
     return store.db.commit();
@@ -262,10 +187,8 @@ bool ThiSinhService::them(const ThiSinh& ts) {
     if (!gtSvc.kiemTraHopLe(ts.getGioiTinh())) return false;
 
     ThiSinh chuanHoa = ts;
-    string maQue = tinhSvc.layMa(ts.getQueQuan());
-    string maGT = gtSvc.layMa(ts.getGioiTinh());
-    chuanHoa.setQueQuan(maQue);
-    chuanHoa.setGioiTinh(maGT);
+    chuanHoa.setQueQuan(tinhSvc.layMa(ts.getQueQuan()));
+    chuanHoa.setGioiTinh(gtSvc.layMa(ts.getGioiTinh()));
     string curTime = Utils::getCurrentDateTime();
     chuanHoa.setNgayTao(curTime);
     chuanHoa.setNgaySua(curTime);
@@ -274,47 +197,9 @@ bool ThiSinhService::them(const ThiSinh& ts) {
 
     if (store.db.isConnected()) {
         store.db.beginTransaction();
-        string sqlNguoi = "INSERT INTO `nguoi` (`soCCCD`, `hoTen`, `ngaySinh`, `queQuan`, `gioiTinh`) VALUES ('" +
-                          store.db.escape(chuanHoa.getSoCCCD()) + "', '" +
-                          store.db.escape(chuanHoa.getHoTen()) + "', '" +
-                          store.db.escape(chuanHoa.getNgaySinh()) + "', '" +
-                          store.db.escape(maQue) + "', '" +
-                          store.db.escape(maGT) + "') " +
-                          "ON DUPLICATE KEY UPDATE `hoTen`=VALUES(`hoTen`), `ngaySinh`=VALUES(`ngaySinh`), "
-                          "`queQuan`=VALUES(`queQuan`), `gioiTinh`=VALUES(`gioiTinh`);";
-        store.db.execute(sqlNguoi);
-
-        stringstream ssToan, ssLy, ssHoa, ssNam;
-        ssToan << fixed << setprecision(2) << chuanHoa.getDiemToan();
-        ssLy << fixed << setprecision(2) << chuanHoa.getDiemLy();
-        ssHoa << fixed << setprecision(2) << chuanHoa.getDiemHoa();
-        ssNam << chuanHoa.getNamTuyenSinh();
-
-        string msvVal = chuanHoa.getMaSinhVien().empty() ? "NULL" : ("'" + store.db.escape(chuanHoa.getMaSinhVien()) + "'");
-        string lshVal = chuanHoa.getLopSinhHoat().empty() ? "NULL" : ("'" + store.db.escape(chuanHoa.getLopSinhHoat()) + "'");
-        string nttVal = chuanHoa.getNganhTrungTuyen().empty() ? "NULL" : ("'" + store.db.escape(chuanHoa.getNganhTrungTuyen()) + "'");
-        string nvttVal = to_string(chuanHoa.getNguyenVongTrungTuyen());
-
-        string sqlTS = "INSERT INTO `thisinh` (`soBaoDanh`, `soCCCD`, `namTuyenSinh`, `diemToan`, `diemLy`, `diemHoa`, "
-                       "`maSinhVien`, `lopSinhHoat`, `nganhTrungTuyen`, `nguyenVongTrungTuyen`, `ngayTao`, `ngaySua`) VALUES ('" +
-                       store.db.escape(chuanHoa.getSoBaoDanh()) + "', '" +
-                       store.db.escape(chuanHoa.getSoCCCD()) + "', " +
-                       ssNam.str() + ", " +
-                       ssToan.str() + ", " + ssLy.str() + ", " + ssHoa.str() + ", " +
-                       msvVal + ", " + lshVal + ", " + nttVal + ", " + nvttVal + ", NOW(), NOW()) " +
-                       "ON DUPLICATE KEY UPDATE `diemToan`=VALUES(`diemToan`), `diemLy`=VALUES(`diemLy`), `diemHoa`=VALUES(`diemHoa`), `ngaySua`=NOW();";
-        store.db.execute(sqlTS);
-
-        const Vector<NguyenVong>& dsNV = chuanHoa.getDsNguyenVong();
-        for (size_t j = 0; j < dsNV.size(); ++j) {
-            string sqlNV = "INSERT INTO `nguyen_vong` (`soBaoDanh`, `thuTuNV`, `maNganh`, `trangThai`) VALUES ('" +
-                           store.db.escape(chuanHoa.getSoBaoDanh()) + "', " +
-                           to_string(dsNV[j].thuTuNV) + ", '" +
-                           store.db.escape(dsNV[j].maNganh) + "', '" +
-                           store.db.escape(dsNV[j].trangThai) + "');";
-            store.db.execute(sqlNV);
-        }
-
+        NguoiRepository(store.db).upsert(chuanHoa);
+        ThiSinhRepository(store.db).upsert(chuanHoa, true);
+        NguyenVongRepository(store.db).replaceForSBD(chuanHoa.getSoBaoDanh(), chuanHoa.getDsNguyenVong());
         store.db.commit();
     }
     return true;
@@ -336,10 +221,8 @@ bool ThiSinhService::capNhat(const ThiSinh& ts) {
     if (!gtSvc.kiemTraHopLe(ts.getGioiTinh())) return false;
 
     ThiSinh chuanHoa = ts;
-    string maQue = tinhSvc.layMa(ts.getQueQuan());
-    string maGT = gtSvc.layMa(ts.getGioiTinh());
-    chuanHoa.setQueQuan(maQue);
-    chuanHoa.setGioiTinh(maGT);
+    chuanHoa.setQueQuan(tinhSvc.layMa(ts.getQueQuan()));
+    chuanHoa.setGioiTinh(gtSvc.layMa(ts.getGioiTinh()));
     chuanHoa.setNgaySua(Utils::getCurrentDateTime());
 
     store.dsThiSinh.erase(idx);
@@ -347,45 +230,9 @@ bool ThiSinhService::capNhat(const ThiSinh& ts) {
 
     if (store.db.isConnected()) {
         store.db.beginTransaction();
-        string sqlNguoi = "UPDATE `nguoi` SET `hoTen`='" + store.db.escape(chuanHoa.getHoTen()) + "', " +
-                          "`ngaySinh`='" + store.db.escape(chuanHoa.getNgaySinh()) + "', " +
-                          "`queQuan`='" + store.db.escape(maQue) + "', " +
-                          "`gioiTinh`='" + store.db.escape(maGT) + "' " +
-                          "WHERE `soCCCD`='" + store.db.escape(chuanHoa.getSoCCCD()) + "';";
-        store.db.execute(sqlNguoi);
-
-        stringstream ssToan, ssLy, ssHoa;
-        ssToan << fixed << setprecision(2) << chuanHoa.getDiemToan();
-        ssLy << fixed << setprecision(2) << chuanHoa.getDiemLy();
-        ssHoa << fixed << setprecision(2) << chuanHoa.getDiemHoa();
-
-        string msvVal = chuanHoa.getMaSinhVien().empty() ? "NULL" : ("'" + store.db.escape(chuanHoa.getMaSinhVien()) + "'");
-        string lshVal = chuanHoa.getLopSinhHoat().empty() ? "NULL" : ("'" + store.db.escape(chuanHoa.getLopSinhHoat()) + "'");
-        string nttVal = chuanHoa.getNganhTrungTuyen().empty() ? "NULL" : ("'" + store.db.escape(chuanHoa.getNganhTrungTuyen()) + "'");
-
-        string sqlTS = "UPDATE `thisinh` SET `diemToan`=" + ssToan.str() + ", " +
-                       "`diemLy`=" + ssLy.str() + ", " +
-                       "`diemHoa`=" + ssHoa.str() + ", " +
-                       "`namTuyenSinh`=" + to_string(chuanHoa.getNamTuyenSinh()) + ", " +
-                       "`maSinhVien`=" + msvVal + ", " +
-                       "`lopSinhHoat`=" + lshVal + ", " +
-                       "`nganhTrungTuyen`=" + nttVal + ", " +
-                       "`nguyenVongTrungTuyen`=" + to_string(chuanHoa.getNguyenVongTrungTuyen()) + ", " +
-                       "`ngaySua`=NOW() " +
-                       "WHERE `soBaoDanh`='" + store.db.escape(chuanHoa.getSoBaoDanh()) + "';";
-        store.db.execute(sqlTS);
-
-        store.db.execute("DELETE FROM `nguyen_vong` WHERE `soBaoDanh`='" + store.db.escape(chuanHoa.getSoBaoDanh()) + "';");
-        const Vector<NguyenVong>& dsNV = chuanHoa.getDsNguyenVong();
-        for (size_t j = 0; j < dsNV.size(); ++j) {
-            string sqlNV = "INSERT INTO `nguyen_vong` (`soBaoDanh`, `thuTuNV`, `maNganh`, `trangThai`) VALUES ('" +
-                           store.db.escape(chuanHoa.getSoBaoDanh()) + "', " +
-                           to_string(dsNV[j].thuTuNV) + ", '" +
-                           store.db.escape(dsNV[j].maNganh) + "', '" +
-                           store.db.escape(dsNV[j].trangThai) + "');";
-            store.db.execute(sqlNV);
-        }
-
+        NguoiRepository(store.db).update(chuanHoa);
+        ThiSinhRepository(store.db).update(chuanHoa);
+        NguyenVongRepository(store.db).replaceForSBD(chuanHoa.getSoBaoDanh(), chuanHoa.getDsNguyenVong());
         store.db.commit();
     }
     return true;
@@ -401,7 +248,7 @@ bool ThiSinhService::xoa(const string& sbdHoacCCCD) {
 
     if (store.db.isConnected()) {
         store.db.beginTransaction();
-        store.db.execute("DELETE FROM `nguoi` WHERE `soCCCD`='" + store.db.escape(cccdXoa) + "';");
+        NguoiRepository(store.db).removeByCCCD(cccdXoa);
         store.db.commit();
     }
     return true;
@@ -418,151 +265,26 @@ Vector<ThiSinh> ThiSinhService::layDanhSachPhanTrang(const FilterThiSinhParams& 
     if (pageIndex < 1) pageIndex = 1;
     if (pageSize <= 0) pageSize = AdmissionConst::PAGE_SIZE_DEFAULT;
 
-    string kw = Utils::trim(params.keyword);
-
     if (store.db.isConnected()) {
-        string whereClause = "WHERE 1=1 ";
-        if (!kw.empty()) {
-            string escKw = store.db.escape(kw);
-            whereClause += "AND (ts.soBaoDanh LIKE '%" + escKw + "%' "
-                           "OR n.soCCCD LIKE '%" + escKw + "%' "
-                           "OR n.hoTen LIKE '%" + escKw + "%' "
-                           "OR n.queQuan LIKE '%" + escKw + "%' "
-                           "OR tt.tenTinh LIKE '%" + escKw + "%') ";
-        }
-
-        if (params.filterStatus == 1) {
-            whereClause += "AND (ts.nganhTrungTuyen IS NOT NULL AND ts.nganhTrungTuyen != '' AND ts.nguyenVongTrungTuyen > 0) ";
-        } else if (params.filterStatus == 2) {
-            whereClause += "AND (ts.nganhTrungTuyen IS NULL OR ts.nganhTrungTuyen = '' OR ts.nguyenVongTrungTuyen = 0) ";
-        }
-
-        if (params.filterNam > 0) {
-            whereClause += "AND ts.namTuyenSinh = " + to_string(params.filterNam) + " ";
-        }
-        if (!params.filterKhoa.empty()) {
-            whereClause += "AND dmn.maKhoa = '" + store.db.escape(params.filterKhoa) + "' ";
-        }
-        if (!params.filterNganh.empty()) {
-            whereClause += "AND ts.nganhTrungTuyen = '" + store.db.escape(params.filterNganh) + "' ";
-        }
-        if (!params.filterLop.empty()) {
-            whereClause += "AND ts.lopSinhHoat = '" + store.db.escape(params.filterLop) + "' ";
-        }
-
-        string fromJoinClause = "FROM `thisinh` ts "
-                               "JOIN `nguoi` n ON ts.soCCCD = n.soCCCD "
-                               "LEFT JOIN `tinh_thanh` tt ON n.queQuan = tt.maTinh "
-                               "LEFT JOIN `danh_muc_nganh` dmn ON ts.nganhTrungTuyen = dmn.maNganh ";
-
-        string countSql = "SELECT COUNT(*) " + fromJoinClause + whereClause + ";";
-        MYSQL_RES* resCount = store.db.query(countSql);
-        totalRecords = 0;
-        if (resCount) {
-            MYSQL_ROW rCount = mysql_fetch_row(resCount);
-            if (rCount && rCount[0]) totalRecords = atoi(rCount[0]);
-            store.db.freeResult(resCount);
-        }
-
+        ThiSinhRepository tsRepo(store.db);
+        totalRecords = tsRepo.countFiltered(params);
         if (totalRecords == 0) return result;
 
         int totalPages = (totalRecords + pageSize - 1) / pageSize;
         if (pageIndex > totalPages) pageIndex = totalPages;
-        int offset = (pageIndex - 1) * pageSize;
 
-        string sortDir = params.sortAsc ? "ASC" : "DESC";
-        string sortColName = "ts.ngaySua";
-        switch (params.sortCol) {
-            case 0: sortColName = "ts.ngaySua"; break;
-            case 1: sortColName = "ts.soBaoDanh"; break;
-            case 2: sortColName = "n.soCCCD"; break;
-            case 3: sortColName = "n.hoTen"; break;
-            case 4: sortColName = "n.ngaySinh"; break;
-            case 5: sortColName = "n.queQuan"; break;
-            case 6: sortColName = "n.gioiTinh"; break;
-            case 7: sortColName = "ts.diemToan"; break;
-            case 8: sortColName = "ts.diemLy"; break;
-            case 9: sortColName = "ts.diemHoa"; break;
-            case 10: sortColName = "(ts.diemToan + ts.diemLy + ts.diemHoa)"; break;
-            case 11: sortColName = "ts.nguyenVongTrungTuyen"; break;
-            case 12: sortColName = "dmn.maKhoa"; break;
-            case 13: sortColName = "ts.nganhTrungTuyen"; break;
-            case 14: sortColName = "ts.lopSinhHoat"; break;
-            case 15: sortColName = "ts.maSinhVien"; break;
-            default: sortColName = "ts.ngaySua"; break;
+        result = tsRepo.findPageFiltered(params, pageIndex, pageSize);
+
+        Vector<string> sbdList;
+        for (size_t i = 0; i < result.size(); ++i) {
+            sbdList.push_back(result[i].getSoBaoDanh());
         }
-        string orderBy = (params.sortCol == 0)
-            ? "ORDER BY ts.ngaySua DESC, ts.ngayTao DESC, ts.soBaoDanh ASC "
-            : ("ORDER BY " + sortColName + " " + sortDir + ", ts.soBaoDanh ASC ");
-
-        stringstream ssQuery;
-        ssQuery << "SELECT ts.soBaoDanh, n.soCCCD, n.hoTen, n.ngaySinh, n.queQuan, n.gioiTinh, "
-                << "       ts.namTuyenSinh, ts.diemToan, ts.diemLy, ts.diemHoa, "
-                << "       ts.maSinhVien, ts.lopSinhHoat, ts.nganhTrungTuyen, ts.nguyenVongTrungTuyen, "
-                << "       ts.ngayTao, ts.ngaySua "
-                << fromJoinClause
-                << whereClause
-                << orderBy
-                << "LIMIT " << pageSize << " OFFSET " << offset << ";";
-
-        MYSQL_RES* resPage = store.db.query(ssQuery.str());
-        if (resPage) {
-            MYSQL_ROW row;
-            string inSBDList = "";
-            while ((row = mysql_fetch_row(resPage))) {
-                string sbd   = row[0] ? row[0] : "";
-                string cccd  = row[1] ? row[1] : "";
-                string ten   = row[2] ? row[2] : "";
-                string ns    = row[3] ? row[3] : "";
-                string que   = row[4] ? row[4] : "";
-                string gt    = row[5] ? row[5] : "";
-                int nam      = row[6] ? atoi(row[6]) : AdmissionConst::NAM_TUYEN_SINH_MAC_DINH;
-                double dToan = row[7] ? Utils::toDouble(row[7]) : 0.0;
-                double dLy   = row[8] ? Utils::toDouble(row[8]) : 0.0;
-                double dHoa  = row[9] ? Utils::toDouble(row[9]) : 0.0;
-                string msv   = row[10] ? row[10] : "";
-                string lsh   = row[11] ? row[11] : "";
-                string ntt   = row[12] ? row[12] : "";
-                int nvtt     = row[13] ? atoi(row[13]) : 0;
-                string nt    = row[14] ? row[14] : "";
-                string nsua  = row[15] ? row[15] : "";
-
-                ThiSinh ts(cccd, ten, ns, que, gt, sbd, dToan, dLy, dHoa, nam);
-                ts.setMaSinhVien(msv);
-                ts.setLopSinhHoat(lsh);
-                ts.setNganhTrungTuyen(ntt);
-                ts.setNguyenVongTrungTuyen(nvtt);
-                ts.setNgayTao(nt);
-                ts.setNgaySua(nsua);
-                result.push_back(ts);
-
-                if (!inSBDList.empty()) inSBDList += ",";
-                inSBDList += "'" + store.db.escape(sbd) + "'";
-            }
-            store.db.freeResult(resPage);
-
-            if (!inSBDList.empty()) {
-                string nvSql = "SELECT `id`, `soBaoDanh`, `thuTuNV`, `maNganh`, `trangThai` FROM `nguyen_vong` "
-                               "WHERE `soBaoDanh` IN (" + inSBDList + ") "
-                               "ORDER BY `soBaoDanh` ASC, `thuTuNV` ASC;";
-                MYSQL_RES* resNV = store.db.query(nvSql);
-                if (resNV) {
-                    MYSQL_ROW rowNV;
-                    while ((rowNV = mysql_fetch_row(resNV))) {
-                        int nvId   = rowNV[0] ? atoi(rowNV[0]) : 0;
-                        string sbd = rowNV[1] ? rowNV[1] : "";
-                        int thuTu  = rowNV[2] ? atoi(rowNV[2]) : 1;
-                        string mn  = rowNV[3] ? rowNV[3] : "";
-                        string tt  = rowNV[4] ? rowNV[4] : AdmissionConst::TT_NV_DANG_XET;
-
-                        for (size_t ri = 0; ri < result.size(); ++ri) {
-                            if (result[ri].getSoBaoDanh() == sbd) {
-                                result[ri].themNguyenVong(NguyenVong(nvId, sbd, thuTu, mn, tt));
-                                break;
-                            }
-                        }
-                    }
-                    store.db.freeResult(resNV);
+        Vector<NguyenVong> dsNV = NguyenVongRepository(store.db).findBySBDList(sbdList);
+        for (size_t i = 0; i < dsNV.size(); ++i) {
+            for (size_t ri = 0; ri < result.size(); ++ri) {
+                if (result[ri].getSoBaoDanh() == dsNV[i].soBaoDanh) {
+                    result[ri].themNguyenVong(dsNV[i]);
+                    break;
                 }
             }
         }
@@ -570,6 +292,7 @@ Vector<ThiSinh> ThiSinhService::layDanhSachPhanTrang(const FilterThiSinhParams& 
     }
 
     // Fallback In-Memory
+    string kw = Utils::trim(params.keyword);
     Vector<ThiSinh> filtered;
     string filterStr = Utils::toLower(kw);
     TinhThanhService tinhSvc(store);
@@ -669,31 +392,11 @@ Vector<ThiSinh> ThiSinhService::layDanhSachPhanTrang(
 }
 
 Vector<string> ThiSinhService::layDanhSachLopSinhHoat(const string& maKhoa, const string& maNganh) const {
-    Vector<string> dsLop;
     if (store.db.isConnected()) {
-        string sql = "SELECT DISTINCT ts.`lopSinhHoat` FROM `thisinh` ts ";
-        if (!maKhoa.empty() && maNganh.empty()) {
-            sql += "JOIN `danh_muc_nganh` dmn ON ts.`nganhTrungTuyen` = dmn.`maNganh` ";
-        }
-        sql += "WHERE ts.`lopSinhHoat` IS NOT NULL AND ts.`lopSinhHoat` != '' ";
-        if (!maNganh.empty()) {
-            sql += "AND ts.`nganhTrungTuyen` = '" + store.db.escape(maNganh) + "' ";
-        } else if (!maKhoa.empty()) {
-            sql += "AND dmn.`maKhoa` = '" + store.db.escape(maKhoa) + "' ";
-        }
-        sql += "ORDER BY ts.`lopSinhHoat` ASC;";
-
-        MYSQL_RES* res = store.db.query(sql);
-        if (res) {
-            MYSQL_ROW row;
-            while ((row = mysql_fetch_row(res))) {
-                if (row[0]) dsLop.push_back(string(row[0]));
-            }
-            store.db.freeResult(res);
-            return dsLop;
-        }
+        return ThiSinhRepository(store.db).findDistinctLopSinhHoat(maKhoa, maNganh);
     }
 
+    Vector<string> dsLop;
     DanhMucNganhService nganhSvc(store);
     for (size_t i = 0; i < store.dsThiSinh.size(); ++i) {
         string lop = store.dsThiSinh[i].getLopSinhHoat();

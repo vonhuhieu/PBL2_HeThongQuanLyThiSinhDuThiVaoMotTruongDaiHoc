@@ -1,4 +1,5 @@
 #include "backend/service/KhoaService.h"
+#include "backend/repository/KhoaRepository.h"
 #include "backend/common/Utils.h"
 
 int KhoaService::timViTri(const string& maKhoa) const {
@@ -29,10 +30,7 @@ bool KhoaService::them(const Khoa& k) {
     }
     store.dsKhoa.insert(0, k);
     if (store.db.isConnected()) {
-        string sql = "INSERT INTO `khoa` (`maKhoa`, `tenKhoa`, `maKhoaTheoChuanDUT`) VALUES ('" +
-                     store.db.escape(k.maKhoa) + "', '" + store.db.escape(k.tenKhoa) + "', '" + store.db.escape(k.maKhoaTheoChuanDUT) + "') " +
-                     "ON DUPLICATE KEY UPDATE `tenKhoa`=VALUES(`tenKhoa`), `maKhoaTheoChuanDUT`=VALUES(`maKhoaTheoChuanDUT`);";
-        store.db.execute(sql);
+        KhoaRepository(store.db).save(k);
     }
     return true;
 }
@@ -43,10 +41,7 @@ bool KhoaService::capNhat(const Khoa& k) {
             store.dsKhoa.erase(i);
             store.dsKhoa.insert(0, k);
             if (store.db.isConnected()) {
-                string sql = "UPDATE `khoa` SET `tenKhoa`='" + store.db.escape(k.tenKhoa) + "', " +
-                             "`maKhoaTheoChuanDUT`='" + store.db.escape(k.maKhoaTheoChuanDUT) + "' " +
-                             "WHERE `maKhoa`='" + store.db.escape(k.maKhoa) + "';";
-                store.db.execute(sql);
+                KhoaRepository(store.db).update(k);
             }
             return true;
         }
@@ -60,10 +55,10 @@ bool KhoaService::xoa(const string& maKhoa) {
     }
     for (size_t i = 0; i < store.dsKhoa.size(); ++i) {
         if (store.dsKhoa[i].maKhoa == maKhoa) {
-            store.dsKhoa.erase(i);
-            if (store.db.isConnected()) {
-                store.db.execute("DELETE FROM `khoa` WHERE `maKhoa`='" + store.db.escape(maKhoa) + "';");
+            if (store.db.isConnected() && !KhoaRepository(store.db).removeById(maKhoa)) {
+                return false;
             }
+            store.dsKhoa.erase(i);
             return true;
         }
     }

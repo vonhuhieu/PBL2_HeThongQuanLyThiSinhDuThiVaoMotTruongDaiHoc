@@ -1,4 +1,5 @@
 #include "backend/service/TinhThanhService.h"
+#include "backend/repository/TinhThanhRepository.h"
 #include "backend/common/Utils.h"
 
 int TinhThanhService::timViTri(const string& maTinh) const {
@@ -49,10 +50,7 @@ bool TinhThanhService::them(const TinhThanh& tt) {
     store.dsTinhThanh.insert(0, tt);
 
     if (store.db.isConnected()) {
-        string sql = "INSERT INTO `tinh_thanh` (`maTinh`, `tenTinh`, `loai`) VALUES ('" +
-                     store.db.escape(tt.maTinh) + "', '" + store.db.escape(tt.tenTinh) + "', '" + store.db.escape(tt.loai) + "') " +
-                     "ON DUPLICATE KEY UPDATE `tenTinh`=VALUES(`tenTinh`), `loai`=VALUES(`loai`);";
-        store.db.execute(sql);
+        TinhThanhRepository(store.db).save(tt);
     }
     return true;
 }
@@ -63,9 +61,7 @@ bool TinhThanhService::capNhat(const TinhThanh& tt) {
             store.dsTinhThanh.erase(i);
             store.dsTinhThanh.insert(0, tt);
             if (store.db.isConnected()) {
-                string sql = "UPDATE `tinh_thanh` SET `tenTinh`='" + store.db.escape(tt.tenTinh) + "', " +
-                             "`loai`='" + store.db.escape(tt.loai) + "' WHERE `maTinh`='" + store.db.escape(tt.maTinh) + "';";
-                store.db.execute(sql);
+                TinhThanhRepository(store.db).update(tt);
             }
             return true;
         }
@@ -79,10 +75,10 @@ bool TinhThanhService::xoa(const string& ma) {
     }
     for (size_t i = 0; i < store.dsTinhThanh.size(); ++i) {
         if (store.dsTinhThanh[i].maTinh == ma) {
-            store.dsTinhThanh.erase(i);
-            if (store.db.isConnected()) {
-                store.db.execute("DELETE FROM `tinh_thanh` WHERE `maTinh`='" + store.db.escape(ma) + "';");
+            if (store.db.isConnected() && !TinhThanhRepository(store.db).removeById(ma)) {
+                return false;
             }
+            store.dsTinhThanh.erase(i);
             return true;
         }
     }
