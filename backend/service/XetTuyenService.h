@@ -23,6 +23,19 @@ struct ThongKeTrungTuyen {
           truotDiemLiet(0), truotDiemSan(0), truotDiemChuan(0) {}
 };
 
+struct ThongKeKhoaItem {
+    string maKhoa;
+    string tenKhoa;
+    int soTrungTuyen;
+    double diemTrungBinh;
+    double diemCaoNhat;
+    double diemThapNhat;
+    Vector<ThiSinh> dsThuKhoaKhoa;
+
+    ThongKeKhoaItem()
+        : soTrungTuyen(0), diemTrungBinh(0.0), diemCaoNhat(0.0), diemThapNhat(0.0) {}
+};
+
 class XetTuyenService {
 private:
     DataStore& store;
@@ -40,6 +53,7 @@ public:
     Vector<ThiSinh> getDanhSachThuKhoa(int namTuyenSinh = 0) const;
     void tinhThongKePhoDiem(int& mucThap, int& mucTB, int& mucKha, int& mucCao, int& mucRatCao) const;
     ThongKeTrungTuyen tinhThongKeTrungTuyen(int namTuyenSinh) const;
+    Vector<ThongKeKhoaItem> tinhThongKeTheoKhoa(int namTuyenSinh) const;
 };
 
 #endif // SERVICE_XET_TUYEN_H

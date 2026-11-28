@@ -31,7 +31,7 @@ void RenderCommonActionCell(const std::string& rowKey,
                             float minH = 26.0f);
 
 void RenderCommonEmptyRow(int colSpan, const char* msg = "Khong tim thay du lieu phu hop!");
-void RenderCommonPaginationBar(const std::string& barId, PaginationState& state);
+void RenderCommonPaginationBar(const std::string& barId, PaginationState& state, bool showPagination = true);
 float CalcAvailHeight(float reserveBottom = SidebarUI::PAGINATION_RESERVE_H);
 void OpenFileInDefaultApp(const std::string& filePath);
 

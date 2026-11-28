@@ -14,6 +14,8 @@
 | [TASK-05](features/TASK-05_go-bo-man-hinh-trung-lap-chi-tieu-tuyen-sinh/README.md) | Gỡ bỏ màn hình trùng lặp "Chỉ tiêu tuyển sinh" (gộp vào "Điểm chuẩn & Chỉ tiêu") | 🟢 DONE | 28/11/2026 | 0 | 0 |
 | [TASK-06](features/TASK-06_bo-loc-nam-xet-tuyen-readonly-va-an-import-mau/README.md) | Bộ lọc Năm tuyển sinh (Read-only cho khóa cũ) & Ẩn nút Import mẫu trên nhóm Xét tuyển | 🟢 DONE | 28/11/2026 | 0 | 0 |
 | [TASK-07](features/TASK-07_chuan-hoa-va-dung-chung-xuat-excel-toan-he-thong/README.md) | Chuẩn hóa & dùng chung hàm xuất Excel cho toàn bộ các màn hình (theo chuẩn Hồ sơ thí sinh) | 🟢 DONE | 28/11/2026 | 0 | 0 |
+| [TASK-08](features/TASK-08_thiet-ke-lai-man-hinh-tan-sinh-vien-master-detail/README.md) | Thiết kế lại màn hình Tân sinh viên & Lớp sinh hoạt theo bố cục Master–Detail (Cây phân cấp) | 🟢 DONE | 28/11/2026 | 1 ([SUB-01](features/TASK-08_thiet-ke-lai-man-hinh-tan-sinh-vien-master-detail/subtasks/SUB-01_tu-dong-mo-cay-khi-tim-va-bo-loc-khoa-nganh-lop-theo-cap/README.md) 🟢) | 1 ([BUG-01](features/TASK-08_thiet-ke-lai-man-hinh-tan-sinh-vien-master-detail/bugs/BUG-01_loi-bien-dich-getMaGioiTinh-trong-TanSinhVienView/README.md) 🟢) |
+| [TASK-09](features/TASK-09_bo-sung-thong-ke-va-thu-khoa-theo-khoa/README.md) | Bổ sung Thống kê & Thủ khoa theo từng Khoa tại màn hình Thủ khoa & Thống kê | 🟢 DONE | 28/11/2026 | 1 ([SUB-01](features/TASK-09_bo-sung-thong-ke-va-thu-khoa-theo-khoa/subtasks/SUB-01_chuan-hoa-2-bang-thu-khoa-theo-CommonTable/README.md) 🟢) | 0 |
 
 ## Bug độc lập (`bugs/`)
 

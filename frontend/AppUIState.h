@@ -74,9 +74,16 @@ struct AppUIState {
     PaginationState pagDiemChuan;
 
     char searchTanSV[64] = "";
+    char searchTanSVTree[64] = "";
+    std::string lastSearchTanSVTree = "";
     std::string filterTanSVKhoa = "ALL";
     std::string filterTanSVNganh = "ALL";
+    std::string filterTanSVLop = "ALL";
+    int tanSVTreeDepth = 0; // 0: Tat ca, 1: Khoa, 2: Nganh, 3: Lop (khoa bo loc tuong ung)
+    int lastTanSVNam = -1;
     PaginationState pagTanSV;
+    PaginationState pagThuKhoa;
+    PaginationState pagThongKeKhoa;
 
     // ==================== NHÓM DANH MỤC ====================
     // Khoa

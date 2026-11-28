@@ -209,7 +209,8 @@ void RenderCommonEmptyRow(int colSpan, const char* msg) {
     ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f), "%s", msg);
 }
 
-void RenderCommonPaginationBar(const string& barId, PaginationState& state) {
+void RenderCommonPaginationBar(const string& barId, PaginationState& state, bool showPagination) {
+    if (!showPagination) return;
     ImGui::Spacing();
     ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.11f, 0.14f, 0.19f, 0.95f));
     ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 4.0f);

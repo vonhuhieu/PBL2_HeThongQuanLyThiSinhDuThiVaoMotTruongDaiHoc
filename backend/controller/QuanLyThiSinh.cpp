@@ -127,6 +127,7 @@ Vector<ThiSinh> QuanLyThiSinh::getDanhSachTrungTuyen(double diemChuan) const { r
 Vector<ThiSinh> QuanLyThiSinh::getDanhSachThuKhoa(int namTuyenSinh) const { return xetTuyenService.getDanhSachThuKhoa(namTuyenSinh); }
 void QuanLyThiSinh::tinhThongKePhoDiem(int& mucThap, int& mucTB, int& mucKha, int& mucCao, int& mucRatCao) const { xetTuyenService.tinhThongKePhoDiem(mucThap, mucTB, mucKha, mucCao, mucRatCao); }
 ThongKeTrungTuyen QuanLyThiSinh::tinhThongKeTrungTuyen(int namTuyenSinh) const { return xetTuyenService.tinhThongKeTrungTuyen(namTuyenSinh); }
+Vector<ThongKeKhoaItem> QuanLyThiSinh::tinhThongKeTheoKhoa(int namTuyenSinh) const { return xetTuyenService.tinhThongKeTheoKhoa(namTuyenSinh); }
 
 // 8. Xuất báo cáo
 bool QuanLyThiSinh::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhParams& params, const string& tenKhoaFilter, const string& tenNganhFilter) const { return baoCaoService.xuatBaoCaoExcel(filePath, params, tenKhoaFilter, tenNganhFilter); }

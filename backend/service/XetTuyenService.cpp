@@ -1,11 +1,13 @@
 #include "backend/service/XetTuyenService.h"
 #include "backend/service/KhoaService.h"
+#include "backend/service/DanhMucNganhService.h"
 #include "backend/service/NganhTheoKhoaHocService.h"
 #include "backend/service/ThiSinhService.h"
 #include "backend/repository/NganhTheoKhoaHocRepository.h"
 #include <sstream>
 #include <iomanip>
 #include <cmath>
+#include <map>
 
 static bool cmpTongDiemGiamXT(const ThiSinh& a, const ThiSinh& b) {
     if (fabs(a.tinhTongDiem() - b.tinhTongDiem()) > 1e-9) {
@@ -411,4 +413,77 @@ ThongKeTrungTuyen XetTuyenService::tinhThongKeTrungTuyen(int namTuyenSinh) const
         }
     }
     return tk;
+}
+
+Vector<ThongKeKhoaItem> XetTuyenService::tinhThongKeTheoKhoa(int namTuyenSinh) const {
+    KhoaService khoaSvc(store);
+    DanhMucNganhService dmnSvc(store);
+
+    struct KhoaAgg {
+        ThongKeKhoaItem item;
+        double sumDiem;
+        KhoaAgg() : sumDiem(0.0) {}
+    };
+    map<string, KhoaAgg> aggMap;
+
+    for (size_t i = 0; i < store.dsThiSinh.size(); ++i) {
+        const ThiSinh& ts = store.dsThiSinh[i];
+        if ((namTuyenSinh > 0 && ts.getNamTuyenSinh() != namTuyenSinh) || !ts.daTrungTuyen()) continue;
+
+        string maKhoa = dmnSvc.layMaKhoaCuaNganh(ts.getNganhTrungTuyen());
+        if (maKhoa.empty()) maKhoa = "KHAC";
+
+        KhoaAgg& agg = aggMap[maKhoa];
+        double diem = ts.tinhTongDiem();
+        if (agg.item.soTrungTuyen == 0) {
+            agg.item.maKhoa = maKhoa;
+            agg.item.tenKhoa = khoaSvc.layTen(maKhoa);
+            agg.item.diemCaoNhat = diem;
+            agg.item.diemThapNhat = diem;
+            agg.item.dsThuKhoaKhoa.push_back(ts);
+        } else {
+            if (diem > agg.item.diemCaoNhat + 1e-9) {
+                agg.item.diemCaoNhat = diem;
+                agg.item.dsThuKhoaKhoa.clear();
+                agg.item.dsThuKhoaKhoa.push_back(ts);
+            } else if (fabs(diem - agg.item.diemCaoNhat) <= 1e-9) {
+                agg.item.dsThuKhoaKhoa.push_back(ts);
+            }
+            if (diem < agg.item.diemThapNhat) {
+                agg.item.diemThapNhat = diem;
+            }
+        }
+        agg.item.soTrungTuyen++;
+        agg.sumDiem += diem;
+    }
+
+    Vector<ThongKeKhoaItem> result;
+    for (auto it = aggMap.begin(); it != aggMap.end(); ++it) {
+        ThongKeKhoaItem item = it->second.item;
+        if (item.soTrungTuyen > 0) {
+            item.diemTrungBinh = it->second.sumDiem / item.soTrungTuyen;
+        }
+        result.push_back(item);
+    }
+
+    // Sắp xếp theo điểm Thủ khoa giảm dần, nếu bằng nhau thì theo số SV trúng tuyển giảm dần
+    for (size_t a = 0; a + 1 < result.size(); ++a) {
+        for (size_t b = a + 1; b < result.size(); ++b) {
+            bool shouldSwap = false;
+            if (fabs(result[a].diemCaoNhat - result[b].diemCaoNhat) > 1e-9) {
+                shouldSwap = (result[a].diemCaoNhat < result[b].diemCaoNhat);
+            } else if (result[a].soTrungTuyen != result[b].soTrungTuyen) {
+                shouldSwap = (result[a].soTrungTuyen < result[b].soTrungTuyen);
+            } else {
+                shouldSwap = (result[a].maKhoa > result[b].maKhoa);
+            }
+            if (shouldSwap) {
+                ThongKeKhoaItem tmp = result[a];
+                result[a] = result[b];
+                result[b] = tmp;
+            }
+        }
+    }
+
+    return result;
 }

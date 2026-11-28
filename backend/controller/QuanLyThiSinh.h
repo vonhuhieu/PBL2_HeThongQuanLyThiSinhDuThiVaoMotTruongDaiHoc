@@ -149,6 +149,7 @@ public:
     Vector<ThiSinh> getDanhSachThuKhoa(int namTuyenSinh = 0) const;
     void tinhThongKePhoDiem(int& mucThap, int& mucTB, int& mucKha, int& mucCao, int& mucRatCao) const;
     ThongKeTrungTuyen tinhThongKeTrungTuyen(int namTuyenSinh) const;
+    Vector<ThongKeKhoaItem> tinhThongKeTheoKhoa(int namTuyenSinh) const;
 
     // 8. Xuất báo cáo Excel & Văn bản
     bool xuatBaoCaoExcel(const string& filePath, const FilterThiSinhParams& params, const string& tenKhoaFilter = "", const string& tenNganhFilter = "") const;
