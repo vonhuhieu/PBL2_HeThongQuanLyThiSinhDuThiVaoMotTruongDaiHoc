@@ -22,3 +22,8 @@ data/*
 
 # Cấu hình cửa sổ ImGui tự sinh lúc runtime
 imgui.ini
+
+# Compile database & cache cục bộ cho IDE (clangd / C++ Go-to-Definition)
+compile_commands.json
+.clangd
+.cache/

@@ -60,10 +60,18 @@ void RenderDanhMucNganhView(QuanLyThiSinh& ql, AppUIState& st) {
                             Vector<string> hd; hd.push_back("STT"); hd.push_back("Ma Nganh (PK)"); hd.push_back("Ten Nganh Dao Tao DUT"); hd.push_back("Khoa Truc Thuoc"); hd.push_back("Tien To Lop DUT"); hd.push_back("Mau Lop K" + k2);
                             Vector<int> wd; wd.push_back(50); wd.push_back(110); wd.push_back(300); wd.push_back(120); wd.push_back(120); wd.push_back(150);
                             Vector<Vector<string>> rows;
+                            string kwExp = Utils::toLower(Utils::trim(searchNganh));
+                            int sttExp = 0;
                             for (size_t i = 0; i < ql.getDanhSachDanhMucNganh().size(); ++i) {
                                 const DanhMucNganh& dmn = ql.getDanhSachDanhMucNganh()[i];
+                                if (filterNganhKhoa != "ALL" && dmn.maKhoa != filterNganhKhoa) continue;
+                                if (!kwExp.empty() &&
+                                    Utils::toLower(dmn.maNganh).find(kwExp) == string::npos &&
+                                    Utils::toLower(dmn.tenNganh).find(kwExp) == string::npos &&
+                                    Utils::toLower(dmn.tienToLop).find(kwExp) == string::npos) continue;
+                                sttExp++;
                                 Vector<string> r;
-                                r.push_back(to_string(i + 1));
+                                r.push_back(to_string(sttExp));
                                 r.push_back(dmn.maNganh);
                                 r.push_back(dmn.tenNganh);
                                 r.push_back(dmn.maKhoa);
@@ -71,9 +79,18 @@ void RenderDanhMucNganhView(QuanLyThiSinh& ql, AppUIState& st) {
                                 r.push_back(k2 + dmn.tienToLop + "1, " + k2 + dmn.tienToLop + "2");
                                 rows.push_back(r);
                             }
-                            ql.xuatBangDuLieuExcel("data/BaoCao_DanhMuc_Nganh_DUT.xls", "DANH MUC NGANH TUYEN SINH CHUAN BO GD&DT", hd, wd, rows);
+                            Vector<string> filterLines;
+                            if (filterNganhKhoa != "ALL") filterLines.push_back("Khoa truc thuoc: " + ql.layTenKhoa(filterNganhKhoa));
+                            if (!Utils::trim(searchNganh).empty()) filterLines.push_back("Tu khoa tim kiem: " + Utils::trim(searchNganh));
+                            string outPath = "data/BaoCao_DanhMuc_Nganh_DUT.xls";
+                            bool okExp = ql.xuatBangDuLieuExcel(outPath, "DANH MUC NGANH TUYEN SINH CHUAN BO GD&DT", hd, wd, rows, filterLines, "nganh");
                             showToast = true;
-                            toastMsg = "Da xuat Excel: data/BaoCao_DanhMuc_Nganh_DUT.xls";
+                            if (okExp) {
+                                toastMsg = "Da xuat Excel: " + outPath;
+                                OpenFileInDefaultApp(outPath);
+                            } else {
+                                toastMsg = "Loi: Khong the xuat bao cao Excel ra " + outPath;
+                            }
                         }
                         if (impNganh) {
                             bool ok = ql.khoiTaoDuLieuMauMySQL();

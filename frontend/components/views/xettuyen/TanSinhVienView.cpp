@@ -87,11 +87,19 @@ void RenderTanSinhVienView(QuanLyThiSinh& ql, AppUIState& st) {
                                 r.push_back(bDiem);
                                 rows.push_back(r);
                             }
-                            ql.xuatBangDuLieuExcel("data/BaoCao_TanSinhVien_DUT_" + namSuffix + ".xls",
-                                                  "DANH SACH TAN SINH VIEN DUT " + namTitle,
-                                                  hd, wd, rows);
+                            Vector<string> filterLines;
+                            if (namLoc > 0) filterLines.push_back("Nam tuyen sinh: " + to_string(namLoc) + " (Khoa K" + to_string(namLoc % 100) + ")");
+                            if (filterTanSVKhoa != "ALL") filterLines.push_back("Khoa dao tao: " + ql.layTenKhoa(filterTanSVKhoa));
+                            if (!Utils::trim(searchTanSV).empty()) filterLines.push_back("Tu khoa tim kiem: " + Utils::trim(searchTanSV));
+                            string outPath = "data/BaoCao_TanSinhVien_DUT_" + namSuffix + ".xls";
+                            bool okExp = ql.xuatBangDuLieuExcel(outPath, "DANH SACH TAN SINH VIEN DUT " + namTitle, hd, wd, rows, filterLines, "tan sinh vien");
                             showToast = true;
-                            toastMsg = "Xuat danh sach Tan sinh vien DUT Excel thanh cong!";
+                            if (okExp) {
+                                toastMsg = "Da xuat Excel: " + outPath;
+                                OpenFileInDefaultApp(outPath);
+                            } else {
+                                toastMsg = "Loi: Khong the xuat bao cao Excel ra " + outPath;
+                            }
                         }
                         if (impTSV) {
                             ql.taiTatCaDuLieuTuDatabase();

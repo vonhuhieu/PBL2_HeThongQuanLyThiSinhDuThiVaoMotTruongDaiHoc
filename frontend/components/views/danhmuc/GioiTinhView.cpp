@@ -42,18 +42,33 @@ void RenderGioiTinhView(QuanLyThiSinh& ql, AppUIState& st) {
                             Vector<string> hd; hd.push_back("STT"); hd.push_back("Ma Gioi Tinh (PK)"); hd.push_back("Ten Hien Thi"); hd.push_back("Mo Ta Chi Tiet");
                             Vector<int> wd; wd.push_back(50); wd.push_back(120); wd.push_back(160); wd.push_back(280);
                             Vector<Vector<string>> rows;
+                            string kwExp = Utils::toLower(Utils::trim(searchGioiTinh));
+                            int sttExp = 0;
                             for (size_t i = 0; i < ql.getDanhSachGioiTinh().size(); ++i) {
                                 const GioiTinh& gt = ql.getDanhSachGioiTinh()[i];
+                                if (!kwExp.empty() &&
+                                    Utils::toLower(gt.maGioiTinh).find(kwExp) == string::npos &&
+                                    Utils::toLower(gt.tenGioiTinh).find(kwExp) == string::npos &&
+                                    Utils::toLower(gt.moTa).find(kwExp) == string::npos) continue;
+                                sttExp++;
                                 Vector<string> r;
-                                r.push_back(to_string(i + 1));
+                                r.push_back(to_string(sttExp));
                                 r.push_back(gt.maGioiTinh);
                                 r.push_back(gt.tenGioiTinh);
                                 r.push_back(gt.moTa);
                                 rows.push_back(r);
                             }
-                            ql.xuatBangDuLieuExcel("data/BaoCao_DanhMuc_GioiTinh.xls", "DANH MUC GIOI TINH HE THONG", hd, wd, rows);
+                            Vector<string> filterLines;
+                            if (!Utils::trim(searchGioiTinh).empty()) filterLines.push_back("Tu khoa tim kiem: " + Utils::trim(searchGioiTinh));
+                            string outPath = "data/BaoCao_DanhMuc_GioiTinh.xls";
+                            bool okExp = ql.xuatBangDuLieuExcel(outPath, "DANH MUC GIOI TINH HE THONG", hd, wd, rows, filterLines, "gioi tinh");
                             showToast = true;
-                            toastMsg = "Da xuat Excel: data/BaoCao_DanhMuc_GioiTinh.xls";
+                            if (okExp) {
+                                toastMsg = "Da xuat Excel: " + outPath;
+                                OpenFileInDefaultApp(outPath);
+                            } else {
+                                toastMsg = "Loi: Khong the xuat bao cao Excel ra " + outPath;
+                            }
                         }
                         if (impGT) {
                             bool ok = ql.khoiTaoDuLieuMauMySQL();

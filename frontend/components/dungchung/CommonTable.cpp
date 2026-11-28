@@ -1,5 +1,7 @@
 #include "frontend/components/dungchung/CommonTable.h"
 #include "frontend/components/dungchung/FormControls.h"
+#include <windows.h>
+#include <shellapi.h>
 #include <cstdio>
 #include <string>
 using namespace std;
@@ -291,6 +293,10 @@ void RenderCommonPaginationBar(const string& barId, PaginationState& state) {
 float CalcAvailHeight(float reserveBottom) {
     float h = ImGui::GetContentRegionAvail().y - reserveBottom;
     return (h < SidebarUI::MIN_TABLE_HEIGHT) ? SidebarUI::MIN_TABLE_HEIGHT : h;
+}
+
+void OpenFileInDefaultApp(const string& filePath) {
+    ShellExecuteA(NULL, "open", filePath.c_str(), NULL, NULL, SW_SHOWNORMAL);
 }
 
 bool RenderSortableTableHeadersRow(int colCount,

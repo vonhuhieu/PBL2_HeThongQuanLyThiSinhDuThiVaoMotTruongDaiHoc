@@ -1,6 +1,6 @@
 # BUG-09: Hotfix tự động Migration Schema MySQL, tách sạch SQL từ Service về Repository, sửa lỗi ThiSinhMapper & đồng bộ tài liệu/UI
-> **Trạng thái**: 🟡 IN_PROGRESS
-> **Ngày tạo**: 28/11/2026 | **Ngày hoàn tất**: _(đang xử lý)_
+> **Trạng thái**: 🟢 DONE
+> **Ngày tạo**: 28/11/2026 | **Ngày hoàn tất**: 28/11/2026
 > **Liên quan**: Phát hiện sau khi hoàn tất [TASK-01](../../features/TASK-01_phan-lop-dong-theo-nganh/README.md), [TASK-03/SUB-02](../../features/TASK-03_tai-cau-truc-kien-truc-phan-tang/subtasks/SUB-02_chuyen-logic-sang-service-va-don-file-thua/README.md), [BUG-05](../../bugs/BUG-05_thieu-ngayTao-ngaySua-va-loi-xoa-lien-ket-nganh/README.md).
 
 ## 1. Mô tả yêu cầu
@@ -98,4 +98,4 @@
   - Tự động migration `ALTER TABLE` nâng cấp đủ `ngayTao`, `ngaySua` cho cả 10/10 bảng, thêm `soLop` vào `nganh_theo_khoa_hoc`, đổi `fk_ntkh_nganh` sang `ON DELETE CASCADE`.
   - Đọc đủ 100 thí sinh, 33 tỉnh/TP, 3 giới tính, 6 khoa, 12 ngành, 12 chỉ tiêu K26.
   - Chạy xét tuyển đa nguyện vọng DUT thành công: **97/100 thí sinh trúng tuyển** (`7480201A: 18.50`, `7480201B: 15.45`, `7480201: 15.10`, 3 thí sinh trượt do điểm liệt / dưới sàn).
-- Kiểm thử GUI thực tế: _(chờ đệ tử mở app kiểm tra cả 9 màn hình và xác nhận chốt DONE)_.
+- Kiểm thử GUI thực tế: **PASS** (đệ tử đã kiểm thử cả 9 màn hình và xác nhận chốt DONE ngày 28/11/2026).

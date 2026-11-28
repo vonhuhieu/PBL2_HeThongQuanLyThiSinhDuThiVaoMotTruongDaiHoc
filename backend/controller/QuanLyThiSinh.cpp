@@ -131,7 +131,7 @@ ThongKeTrungTuyen QuanLyThiSinh::tinhThongKeTrungTuyen(int namTuyenSinh) const {
 // 8. Xuất báo cáo
 bool QuanLyThiSinh::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhParams& params, const string& tenKhoaFilter, const string& tenNganhFilter) const { return baoCaoService.xuatBaoCaoExcel(filePath, params, tenKhoaFilter, tenNganhFilter); }
 bool QuanLyThiSinh::xuatBangDuLieuExcel(const string& filePath, const string& title, const Vector<string>& headers, const Vector<Vector<string>>& rows) const { return baoCaoService.xuatBangDuLieuExcel(filePath, title, headers, rows); }
-bool QuanLyThiSinh::xuatBangDuLieuExcel(const string& filePath, const string& title, const Vector<string>& headers, const Vector<int>& colWidths, const Vector<Vector<string>>& rows) const { return baoCaoService.xuatBangDuLieuExcel(filePath, title, headers, colWidths, rows); }
+bool QuanLyThiSinh::xuatBangDuLieuExcel(const string& filePath, const string& title, const Vector<string>& headers, const Vector<int>& colWidths, const Vector<Vector<string>>& rows, const Vector<string>& filterLines, const string& unitLabel) const { return baoCaoService.xuatBangDuLieuExcel(filePath, title, headers, colWidths, rows, filterLines, unitLabel); }
 bool QuanLyThiSinh::xuatBaoCaoXetTuyen(const string& path, double diemChuan, const string& keyword) const { return baoCaoService.xuatBaoCaoXetTuyen(path, diemChuan, keyword); }
 bool QuanLyThiSinh::xuatBaoCaoThuKhoa(const string& path) const { return baoCaoService.xuatBaoCaoThuKhoa(path); }
 bool QuanLyThiSinh::xuatBaoCaoPhoDiem(const string& path) const { return baoCaoService.xuatBaoCaoPhoDiem(path); }

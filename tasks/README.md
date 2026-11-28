@@ -13,6 +13,7 @@
 | [TASK-04](features/TASK-04_tinh-gon-header-xet-tuyen-va-thong-ke-ty-le-trung-tuyen/README.md) | Tinh gọn Header Xét tuyển & Thay Phổ điểm bằng Tỷ lệ Trúng tuyển / Trượt | 🟢 DONE | 27/11/2026 | 0 | 0 |
 | [TASK-05](features/TASK-05_go-bo-man-hinh-trung-lap-chi-tieu-tuyen-sinh/README.md) | Gỡ bỏ màn hình trùng lặp "Chỉ tiêu tuyển sinh" (gộp vào "Điểm chuẩn & Chỉ tiêu") | 🟢 DONE | 28/11/2026 | 0 | 0 |
 | [TASK-06](features/TASK-06_bo-loc-nam-xet-tuyen-readonly-va-an-import-mau/README.md) | Bộ lọc Năm tuyển sinh (Read-only cho khóa cũ) & Ẩn nút Import mẫu trên nhóm Xét tuyển | 🟢 DONE | 28/11/2026 | 0 | 0 |
+| [TASK-07](features/TASK-07_chuan-hoa-va-dung-chung-xuat-excel-toan-he-thong/README.md) | Chuẩn hóa & dùng chung hàm xuất Excel cho toàn bộ các màn hình (theo chuẩn Hồ sơ thí sinh) | 🟢 DONE | 28/11/2026 | 0 | 0 |
 
 ## Bug độc lập (`bugs/`)
 
@@ -26,7 +27,8 @@
 | [BUG-06](bugs/BUG-06_thieu-validate-tuoi-toi-thieu-18/README.md) | Thiếu kiểm tra ràng buộc tuổi tối thiểu 18 tuổi cho thí sinh | 🟢 DONE | 27/11/2026 | 0 | 0 |
 | [BUG-07](bugs/BUG-07_dropdown-nganh-hien-thi-thua-ma-nganh/README.md) | Dropdown chọn ngành hiển thị thừa mã ngành bên cạnh tên ngành | 🟢 DONE | 27/11/2026 | 0 | 0 |
 | [BUG-08](bugs/BUG-08_khong-dong-bo-diem-liet-dong-khi-xet-tuyen/README.md) | Ngưỡng điểm liệt cấu hình động không được áp dụng khi chạy xét tuyển | 🟢 DONE | 27/11/2026 | 0 | 0 |
-| [BUG-09](bugs/BUG-09_hotfix-migration-schema-repository-mapper-va-dong-bo/README.md) | Hotfix Auto-Migration Schema MySQL, tách sạch SQL về Repository, sửa `ThiSinhMapper` & đồng bộ UI/tài liệu | 🟡 IN_PROGRESS | 28/11/2026 | 0 | 0 |
-| [BUG-10](bugs/BUG-10_loi-thu-tu-vong-lap-xet-tuyen-uu-tien-nv-thay-vi-diem/README.md) | Lỗi thuật toán xét tuyển ưu tiên thứ tự NV (NV1) thay vì điểm số | 🟡 IN_PROGRESS | 28/11/2026 | 0 | 0 |
-| [BUG-11](bugs/BUG-11_trung-ma-sinh-vien-giua-cac-nganh-cung-khoa/README.md) | Trùng Mã Sinh Viên DUT (`maSinhVien`) giữa các ngành cùng trực thuộc một Khoa | 🟡 IN_PROGRESS | 28/11/2026 | 0 | 0 |
-| [BUG-12](bugs/BUG-12_sai-trang-thai-khong-dat-diem-san-theo-tung-nganh/README.md) | Sai trạng thái "Không đạt điểm sàn" do so sánh sàn chung mặc định thay vì sàn riêng theo từng ngành | 🟡 IN_PROGRESS | 28/11/2026 | 0 | 0 |
+| [BUG-09](bugs/BUG-09_hotfix-migration-schema-repository-mapper-va-dong-bo/README.md) | Hotfix Auto-Migration Schema MySQL, tách sạch SQL về Repository, sửa `ThiSinhMapper` & đồng bộ UI/tài liệu | 🟢 DONE | 28/11/2026 | 0 | 0 |
+| [BUG-10](bugs/BUG-10_loi-thu-tu-vong-lap-xet-tuyen-uu-tien-nv-thay-vi-diem/README.md) | Lỗi thuật toán xét tuyển ưu tiên thứ tự NV (NV1) thay vì điểm số | 🟢 DONE | 28/11/2026 | 0 | 0 |
+| [BUG-11](bugs/BUG-11_trung-ma-sinh-vien-giua-cac-nganh-cung-khoa/README.md) | Trùng Mã Sinh Viên DUT (`maSinhVien`) giữa các ngành cùng trực thuộc một Khoa | 🟢 DONE | 28/11/2026 | 0 | 0 |
+| [BUG-12](bugs/BUG-12_sai-trang-thai-khong-dat-diem-san-theo-tung-nganh/README.md) | Sai trạng thái "Không đạt điểm sàn" do so sánh sàn chung mặc định thay vì sàn riêng theo từng ngành | 🟢 DONE | 28/11/2026 | 0 | 0 |
+| [BUG-13](bugs/BUG-13_xuat-excel-hien-thi-thua-dong-bo-loc-khong-su-dung/README.md) | Xuất Excel hiển thị thừa các dòng bộ lọc không được sử dụng | 🟢 DONE | 28/11/2026 | 0 | 0 |

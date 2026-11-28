@@ -24,53 +24,7 @@ static string escapeXml(const string& str) {
     return res;
 }
 
-bool BaoCaoService::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhParams& params, const string& tenKhoaFilter, const string& tenNganhFilter) const {
-    FilterThiSinhParams exportParams = params;
-    exportParams.pageIndex = 1;
-    exportParams.pageSize = 100000;
-    int totalRecs = 0;
-    Vector<ThiSinh> list = ThiSinhService(store).layDanhSachPhanTrang(exportParams, totalRecs);
-
-    ofstream fout(filePath);
-    if (!fout.is_open()) return false;
-
-    TinhThanhService tinhSvc(store);
-    GioiTinhService gtSvc(store);
-    KhoaService khoaSvc(store);
-    DanhMucNganhService nganhSvc(store);
-
-    time_t now = time(nullptr);
-    tm* ltm = localtime(&now);
-    char dtBuf[64];
-    strftime(dtBuf, sizeof(dtBuf), "%d/%m/%Y %H:%M:%S", ltm);
-
-    string strKeyword = params.keyword.empty() ? "(Tat ca)" : params.keyword;
-    string strNam = (params.filterNam == 0)
-        ? "Tat ca cac nam"
-        : (to_string(params.filterNam) + " (Khoa K" + to_string(params.filterNam % 100) + ")");
-
-    string strKetQua;
-    if (params.filterStatus == 1) strKetQua = "Trung tuyen";
-    else if (params.filterStatus == 2) strKetQua = "Khong dat";
-    else strKetQua = "Tat ca";
-
-    string strKhoa;
-    if (params.filterStatus == 2) strKhoa = "(Khong ap dung)";
-    else if (!tenKhoaFilter.empty()) strKhoa = tenKhoaFilter;
-    else if (!params.filterKhoa.empty()) strKhoa = khoaSvc.layTen(params.filterKhoa);
-    else strKhoa = "Tat ca khoa";
-
-    string strNganh;
-    if (params.filterStatus == 2) strNganh = "(Khong ap dung)";
-    else if (!tenNganhFilter.empty()) strNganh = tenNganhFilter;
-    else if (!params.filterNganh.empty()) strNganh = nganhSvc.layTen(params.filterNganh);
-    else strNganh = "Tat ca nganh";
-
-    string strLop;
-    if (params.filterStatus == 2) strLop = "(Khong ap dung)";
-    else if (!params.filterLop.empty()) strLop = params.filterLop;
-    else strLop = "Tat ca lop";
-
+static void writeExcelCommonStyles(ofstream& fout) {
     fout << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
     fout << "<?mso-application progid=\"Excel.Sheet\"?>\n";
     fout << "<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\"\n";
@@ -78,30 +32,29 @@ bool BaoCaoService::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhP
     fout << " xmlns:x=\"urn:schemas-microsoft-com:office:excel\"\n";
     fout << " xmlns:ss=\"urn:schemas-microsoft-com:office:spreadsheet\"\n";
     fout << " xmlns:html=\"http://www.w3.org/TR/REC-html40\">\n";
-
     fout << " <Styles>\n";
     fout << "  <Style ss:ID=\"Default\" ss:Name=\"Normal\">\n";
     fout << "   <Alignment ss:Vertical=\"Center\"/>\n";
-    fout << "   <Font ss:FontName=\"Calibri\" ss:Size=\"11\" ss:Color=\"#000000\"/>\n";
+    fout << "   <Font ss:FontName=\"Times New Roman\" ss:Size=\"11\" ss:Color=\"#000000\"/>\n";
     fout << "  </Style>\n";
     fout << "  <Style ss:ID=\"TitleUni\">\n";
-    fout << "   <Font ss:FontName=\"Calibri\" ss:Size=\"15\" ss:Bold=\"1\" ss:Color=\"#1F4E79\"/>\n";
+    fout << "   <Font ss:FontName=\"Times New Roman\" ss:Size=\"15\" ss:Bold=\"1\" ss:Color=\"#1F4E79\"/>\n";
     fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>\n";
     fout << "  </Style>\n";
     fout << "  <Style ss:ID=\"TitleReport\">\n";
-    fout << "   <Font ss:FontName=\"Calibri\" ss:Size=\"12\" ss:Bold=\"1\" ss:Color=\"#333333\"/>\n";
+    fout << "   <Font ss:FontName=\"Times New Roman\" ss:Size=\"12\" ss:Bold=\"1\" ss:Color=\"#333333\"/>\n";
     fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>\n";
     fout << "  </Style>\n";
     fout << "  <Style ss:ID=\"FilterInfoCenter\">\n";
-    fout << "   <Font ss:FontName=\"Calibri\" ss:Size=\"11\" ss:Italic=\"1\" ss:Color=\"#333333\"/>\n";
+    fout << "   <Font ss:FontName=\"Times New Roman\" ss:Size=\"11\" ss:Italic=\"1\" ss:Color=\"#333333\"/>\n";
     fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>\n";
     fout << "  </Style>\n";
     fout << "  <Style ss:ID=\"FilterTotalCenter\">\n";
-    fout << "   <Font ss:FontName=\"Calibri\" ss:Size=\"11\" ss:Bold=\"1\" ss:Color=\"#1F4E79\"/>\n";
+    fout << "   <Font ss:FontName=\"Times New Roman\" ss:Size=\"11\" ss:Bold=\"1\" ss:Color=\"#1F4E79\"/>\n";
     fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>\n";
     fout << "  </Style>\n";
     fout << "  <Style ss:ID=\"HeaderCol\">\n";
-    fout << "   <Font ss:FontName=\"Calibri\" ss:Size=\"11\" ss:Bold=\"1\" ss:Color=\"#FFFFFF\"/>\n";
+    fout << "   <Font ss:FontName=\"Times New Roman\" ss:Size=\"11\" ss:Bold=\"1\" ss:Color=\"#FFFFFF\"/>\n";
     fout << "   <Interior ss:Color=\"#1F4E79\" ss:Pattern=\"Solid\"/>\n";
     fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\" ss:WrapText=\"1\"/>\n";
     fout << "   <Borders>\n";
@@ -121,7 +74,7 @@ bool BaoCaoService::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhP
     fout << "   </Borders>\n";
     fout << "  </Style>\n";
     fout << "  <Style ss:ID=\"DataCenterBold\">\n";
-    fout << "   <Font ss:FontName=\"Calibri\" ss:Size=\"11\" ss:Bold=\"1\" ss:Color=\"#002060\"/>\n";
+    fout << "   <Font ss:FontName=\"Times New Roman\" ss:Size=\"11\" ss:Bold=\"1\" ss:Color=\"#002060\"/>\n";
     fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>\n";
     fout << "   <Borders>\n";
     fout << "    <Border ss:Position=\"Bottom\" ss:LineStyle=\"Continuous\" ss:Weight=\"1\" ss:Color=\"#D9D9D9\"/>\n";
@@ -150,7 +103,7 @@ bool BaoCaoService::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhP
     fout << "   </Borders>\n";
     fout << "  </Style>\n";
     fout << "  <Style ss:ID=\"DataScoreTotal\">\n";
-    fout << "   <Font ss:FontName=\"Calibri\" ss:Size=\"11\" ss:Bold=\"1\" ss:Color=\"#C00000\"/>\n";
+    fout << "   <Font ss:FontName=\"Times New Roman\" ss:Size=\"11\" ss:Bold=\"1\" ss:Color=\"#C00000\"/>\n";
     fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>\n";
     fout << "   <NumberFormat ss:Format=\"0.00\"/>\n";
     fout << "   <Borders>\n";
@@ -161,7 +114,7 @@ bool BaoCaoService::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhP
     fout << "   </Borders>\n";
     fout << "  </Style>\n";
     fout << "  <Style ss:ID=\"DataPass\">\n";
-    fout << "   <Font ss:FontName=\"Calibri\" ss:Size=\"10\" ss:Bold=\"1\" ss:Color=\"#006100\"/>\n";
+    fout << "   <Font ss:FontName=\"Times New Roman\" ss:Size=\"10\" ss:Bold=\"1\" ss:Color=\"#006100\"/>\n";
     fout << "   <Interior ss:Color=\"#C6EFCE\" ss:Pattern=\"Solid\"/>\n";
     fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>\n";
     fout << "   <Borders>\n";
@@ -172,7 +125,7 @@ bool BaoCaoService::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhP
     fout << "   </Borders>\n";
     fout << "  </Style>\n";
     fout << "  <Style ss:ID=\"DataFail\">\n";
-    fout << "   <Font ss:FontName=\"Calibri\" ss:Size=\"10\" ss:Color=\"#9C0006\"/>\n";
+    fout << "   <Font ss:FontName=\"Times New Roman\" ss:Size=\"10\" ss:Color=\"#9C0006\"/>\n";
     fout << "   <Interior ss:Color=\"#FFC7CE\" ss:Pattern=\"Solid\"/>\n";
     fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>\n";
     fout << "   <Borders>\n";
@@ -183,7 +136,7 @@ bool BaoCaoService::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhP
     fout << "   </Borders>\n";
     fout << "  </Style>\n";
     fout << "  <Style ss:ID=\"DataPending\">\n";
-    fout << "   <Font ss:FontName=\"Calibri\" ss:Size=\"10\" ss:Color=\"#9C6500\"/>\n";
+    fout << "   <Font ss:FontName=\"Times New Roman\" ss:Size=\"10\" ss:Color=\"#9C6500\"/>\n";
     fout << "   <Interior ss:Color=\"#FFEB9C\" ss:Pattern=\"Solid\"/>\n";
     fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>\n";
     fout << "   <Borders>\n";
@@ -194,6 +147,83 @@ bool BaoCaoService::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhP
     fout << "   </Borders>\n";
     fout << "  </Style>\n";
     fout << " </Styles>\n";
+}
+
+static void writeExcelReportHeader(ofstream& fout, const string& tenTruong, const string& reportTitle,
+                                   int mergeAcross, const Vector<string>& filterLines,
+                                   const string& ngayXuat, size_t totalCount, const string& unitLabel) {
+    fout << "   <Row ss:Height=\"28\">\n";
+    fout << "    <Cell ss:StyleID=\"TitleUni\" ss:MergeAcross=\"" << mergeAcross << "\"><Data ss:Type=\"String\">" << escapeXml(tenTruong) << "</Data></Cell>\n";
+    fout << "   </Row>\n";
+    fout << "   <Row ss:Height=\"22\">\n";
+    fout << "    <Cell ss:StyleID=\"TitleReport\" ss:MergeAcross=\"" << mergeAcross << "\"><Data ss:Type=\"String\">" << escapeXml(reportTitle) << "</Data></Cell>\n";
+    fout << "   </Row>\n";
+    fout << "   <Row ss:Height=\"6\"/>\n";
+    for (size_t i = 0; i < filterLines.size(); ++i) {
+        if (!filterLines[i].empty()) {
+            fout << "   <Row ss:Height=\"18\"><Cell ss:StyleID=\"FilterInfoCenter\" ss:MergeAcross=\"" << mergeAcross << "\"><Data ss:Type=\"String\">" << escapeXml(filterLines[i]) << "</Data></Cell></Row>\n";
+        }
+    }
+    fout << "   <Row ss:Height=\"18\"><Cell ss:StyleID=\"FilterInfoCenter\" ss:MergeAcross=\"" << mergeAcross << "\"><Data ss:Type=\"String\">Ngay xuat bao cao: " << escapeXml(ngayXuat) << "</Data></Cell></Row>\n";
+    fout << "   <Row ss:Height=\"22\"><Cell ss:StyleID=\"FilterTotalCenter\" ss:MergeAcross=\"" << mergeAcross << "\"><Data ss:Type=\"String\">Tong so " << escapeXml(unitLabel) << " phu hop: " << to_string(totalCount) << " " << escapeXml(unitLabel) << "</Data></Cell></Row>\n";
+    fout << "   <Row ss:Height=\"8\"/>\n";
+}
+
+bool BaoCaoService::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhParams& params, const string& tenKhoaFilter, const string& tenNganhFilter) const {
+    FilterThiSinhParams exportParams = params;
+    exportParams.pageIndex = 1;
+    exportParams.pageSize = 100000;
+    int totalRecs = 0;
+    Vector<ThiSinh> list = ThiSinhService(store).layDanhSachPhanTrang(exportParams, totalRecs);
+
+    ofstream fout(filePath);
+    if (!fout.is_open()) return false;
+
+    TinhThanhService tinhSvc(store);
+    GioiTinhService gtSvc(store);
+    KhoaService khoaSvc(store);
+    DanhMucNganhService nganhSvc(store);
+
+    time_t now = time(nullptr);
+    tm* ltm = localtime(&now);
+    char dtBuf[64];
+    strftime(dtBuf, sizeof(dtBuf), "%d/%m/%Y %H:%M:%S", ltm);
+
+    string strKeyword = Utils::trim(params.keyword);
+    string strNam = (params.filterNam > 0)
+        ? (to_string(params.filterNam) + " (Khoa K" + to_string(params.filterNam % 100) + ")")
+        : "";
+
+    string strKetQua;
+    if (params.filterStatus == 1) strKetQua = "Trung tuyen";
+    else if (params.filterStatus == 2) strKetQua = "Khong dat";
+
+    string strKhoa;
+    if (params.filterStatus != 2) {
+        if (!tenKhoaFilter.empty()) strKhoa = tenKhoaFilter;
+        else if (!params.filterKhoa.empty()) strKhoa = khoaSvc.layTen(params.filterKhoa);
+    }
+
+    string strNganh;
+    if (params.filterStatus != 2) {
+        if (!tenNganhFilter.empty()) strNganh = tenNganhFilter;
+        else if (!params.filterNganh.empty()) strNganh = nganhSvc.layTen(params.filterNganh);
+    }
+
+    string strLop;
+    if (params.filterStatus != 2 && !params.filterLop.empty()) {
+        strLop = params.filterLop;
+    }
+
+    Vector<string> filterLines;
+    if (!strNam.empty())     filterLines.push_back("Nam tuyen sinh: " + strNam);
+    if (!strKetQua.empty())  filterLines.push_back("Ket qua xet tuyen: " + strKetQua);
+    if (!strKhoa.empty())    filterLines.push_back("Khoa dao tao: " + strKhoa);
+    if (!strNganh.empty())   filterLines.push_back("Nganh trung tuyen: " + strNganh);
+    if (!strLop.empty())     filterLines.push_back("Lop sinh hoat: " + strLop);
+    if (!strKeyword.empty()) filterLines.push_back("Tu khoa tim kiem: " + strKeyword);
+
+    writeExcelCommonStyles(fout);
 
     fout << " <Worksheet ss:Name=\"DanhSachThiSinh\">\n";
     fout << "  <Table>\n";
@@ -214,22 +244,8 @@ bool BaoCaoService::xuatBaoCaoExcel(const string& filePath, const FilterThiSinhP
     fout << "   <Column ss:Width=\"110\"/>\n";
     fout << "   <Column ss:Width=\"95\"/>\n";
 
-    fout << "   <Row ss:Height=\"28\">\n";
-    fout << "    <Cell ss:StyleID=\"TitleUni\" ss:MergeAcross=\"15\"><Data ss:Type=\"String\">" << escapeXml(store.tenTruong) << "</Data></Cell>\n";
-    fout << "   </Row>\n";
-    fout << "   <Row ss:Height=\"22\">\n";
-    fout << "    <Cell ss:StyleID=\"TitleReport\" ss:MergeAcross=\"15\"><Data ss:Type=\"String\">BAO CAO HO SO THI SINH &amp; KET QUA XET TUYEN DAI HOC</Data></Cell>\n";
-    fout << "   </Row>\n";
-    fout << "   <Row ss:Height=\"6\"/>\n";
-    fout << "   <Row ss:Height=\"18\"><Cell ss:StyleID=\"FilterInfoCenter\" ss:MergeAcross=\"15\"><Data ss:Type=\"String\">Nam tuyen sinh: " << escapeXml(strNam) << "</Data></Cell></Row>\n";
-    fout << "   <Row ss:Height=\"18\"><Cell ss:StyleID=\"FilterInfoCenter\" ss:MergeAcross=\"15\"><Data ss:Type=\"String\">Ket qua xet tuyen: " << escapeXml(strKetQua) << "</Data></Cell></Row>\n";
-    fout << "   <Row ss:Height=\"18\"><Cell ss:StyleID=\"FilterInfoCenter\" ss:MergeAcross=\"15\"><Data ss:Type=\"String\">Khoa dao tao: " << escapeXml(strKhoa) << "</Data></Cell></Row>\n";
-    fout << "   <Row ss:Height=\"18\"><Cell ss:StyleID=\"FilterInfoCenter\" ss:MergeAcross=\"15\"><Data ss:Type=\"String\">Nganh trung tuyen: " << escapeXml(strNganh) << "</Data></Cell></Row>\n";
-    fout << "   <Row ss:Height=\"18\"><Cell ss:StyleID=\"FilterInfoCenter\" ss:MergeAcross=\"15\"><Data ss:Type=\"String\">Lop sinh hoat: " << escapeXml(strLop) << "</Data></Cell></Row>\n";
-    fout << "   <Row ss:Height=\"18\"><Cell ss:StyleID=\"FilterInfoCenter\" ss:MergeAcross=\"15\"><Data ss:Type=\"String\">Tu khoa tim kiem: " << escapeXml(strKeyword) << "</Data></Cell></Row>\n";
-    fout << "   <Row ss:Height=\"18\"><Cell ss:StyleID=\"FilterInfoCenter\" ss:MergeAcross=\"15\"><Data ss:Type=\"String\">Ngay xuat bao cao: " << dtBuf << "</Data></Cell></Row>\n";
-    fout << "   <Row ss:Height=\"22\"><Cell ss:StyleID=\"FilterTotalCenter\" ss:MergeAcross=\"15\"><Data ss:Type=\"String\">Tong so ho so phu hop: " << to_string(list.size()) << " thi sinh</Data></Cell></Row>\n";
-    fout << "   <Row ss:Height=\"8\"/>\n";
+    writeExcelReportHeader(fout, store.tenTruong, "BAO CAO HO SO THI SINH & KET QUA XET TUYEN DAI HOC",
+                           15, filterLines, dtBuf, list.size(), "thi sinh");
 
     fout << "   <Row ss:Height=\"26\">\n";
     fout << "    <Cell ss:StyleID=\"HeaderCol\"><Data ss:Type=\"String\">STT</Data></Cell>\n";
@@ -316,7 +332,7 @@ bool BaoCaoService::xuatBangDuLieuExcel(const string& filePath, const string& ti
     return xuatBangDuLieuExcel(filePath, title, headers, emptyWidths, rows);
 }
 
-bool BaoCaoService::xuatBangDuLieuExcel(const string& filePath, const string& title, const Vector<string>& headers, const Vector<int>& colWidths, const Vector<Vector<string>>& rows) const {
+bool BaoCaoService::xuatBangDuLieuExcel(const string& filePath, const string& title, const Vector<string>& headers, const Vector<int>& colWidths, const Vector<Vector<string>>& rows, const Vector<string>& filterLines, const string& unitLabel) const {
     ofstream fout(filePath);
     if (!fout.is_open()) return false;
 
@@ -330,40 +346,7 @@ bool BaoCaoService::xuatBangDuLieuExcel(const string& filePath, const string& ti
     if (colCount <= 0) colCount = 1;
     int mergeAcross = colCount - 1;
 
-    fout << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
-    fout << "<?mso-application progid=\"Excel.Sheet\"?>\n";
-    fout << "<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\"\n";
-    fout << " xmlns:o=\"urn:schemas-microsoft-com:office:office\"\n";
-    fout << " xmlns:x=\"urn:schemas-microsoft-com:office:excel\"\n";
-    fout << " xmlns:ss=\"urn:schemas-microsoft-com:office:spreadsheet\"\n";
-    fout << " xmlns:html=\"http://www.w3.org/TR/REC-html40\">\n";
-    fout << " <Styles>\n";
-    fout << "  <Style ss:ID=\"Default\" ss:Name=\"Normal\"><Alignment ss:Vertical=\"Center\"/><Font ss:FontName=\"Segoe UI\" ss:Size=\"10\" ss:Color=\"#000000\"/></Style>\n";
-    fout << "  <Style ss:ID=\"TitleUni\"><Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/><Font ss:FontName=\"Segoe UI\" ss:Size=\"13\" ss:Bold=\"1\" ss:Color=\"#0B4F35\"/></Style>\n";
-    fout << "  <Style ss:ID=\"TitleReport\"><Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/><Font ss:FontName=\"Segoe UI\" ss:Size=\"11\" ss:Bold=\"1\" ss:Color=\"#153E75\"/></Style>\n";
-    fout << "  <Style ss:ID=\"FilterInfoCenter\"><Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/><Font ss:FontName=\"Segoe UI\" ss:Size=\"9.5\" ss:Italic=\"1\" ss:Color=\"#444444\"/></Style>\n";
-    fout << "  <Style ss:ID=\"HeaderCol\">\n";
-    fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\" ss:WrapText=\"1\"/>\n";
-    fout << "   <Borders>\n";
-    fout << "    <Border ss:Position=\"Bottom\" ss:LineStyle=\"Continuous\" ss:Weight=\"1\" ss:Color=\"#0E2A47\"/>\n";
-    fout << "    <Border ss:Position=\"Left\" ss:LineStyle=\"Continuous\" ss:Weight=\"1\" ss:Color=\"#0E2A47\"/>\n";
-    fout << "    <Border ss:Position=\"Right\" ss:LineStyle=\"Continuous\" ss:Weight=\"1\" ss:Color=\"#0E2A47\"/>\n";
-    fout << "    <Border ss:Position=\"Top\" ss:LineStyle=\"Continuous\" ss:Weight=\"1\" ss:Color=\"#0E2A47\"/>\n";
-    fout << "   </Borders>\n";
-    fout << "   <Font ss:FontName=\"Segoe UI\" ss:Size=\"10\" ss:Bold=\"1\" ss:Color=\"#FFFFFF\"/>\n";
-    fout << "   <Interior ss:Color=\"#1A365D\" ss:Pattern=\"Solid\"/>\n";
-    fout << "  </Style>\n";
-    fout << "  <Style ss:ID=\"DataCenter\">\n";
-    fout << "   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>\n";
-    fout << "   <Borders>\n";
-    fout << "    <Border ss:Position=\"Bottom\" ss:LineStyle=\"Continuous\" ss:Weight=\"1\" ss:Color=\"#D1D5DB\"/>\n";
-    fout << "    <Border ss:Position=\"Left\" ss:LineStyle=\"Continuous\" ss:Weight=\"1\" ss:Color=\"#D1D5DB\"/>\n";
-    fout << "    <Border ss:Position=\"Right\" ss:LineStyle=\"Continuous\" ss:Weight=\"1\" ss:Color=\"#D1D5DB\"/>\n";
-    fout << "    <Border ss:Position=\"Top\" ss:LineStyle=\"Continuous\" ss:Weight=\"1\" ss:Color=\"#D1D5DB\"/>\n";
-    fout << "   </Borders>\n";
-    fout << "   <Font ss:FontName=\"Segoe UI\" ss:Size=\"9.5\" ss:Color=\"#111827\"/>\n";
-    fout << "  </Style>\n";
-    fout << " </Styles>\n";
+    writeExcelCommonStyles(fout);
     fout << " <Worksheet ss:Name=\"DanhSach\">\n";
     fout << "  <Table>\n";
 
@@ -372,10 +355,7 @@ bool BaoCaoService::xuatBangDuLieuExcel(const string& filePath, const string& ti
         fout << "   <Column ss:Width=\"" << w << "\"/>\n";
     }
 
-    fout << "   <Row ss:Height=\"28\"><Cell ss:StyleID=\"TitleUni\" ss:MergeAcross=\"" << mergeAcross << "\"><Data ss:Type=\"String\">" << escapeXml(store.tenTruong) << "</Data></Cell></Row>\n";
-    fout << "   <Row ss:Height=\"22\"><Cell ss:StyleID=\"TitleReport\" ss:MergeAcross=\"" << mergeAcross << "\"><Data ss:Type=\"String\">" << escapeXml(title) << "</Data></Cell></Row>\n";
-    fout << "   <Row ss:Height=\"18\"><Cell ss:StyleID=\"FilterInfoCenter\" ss:MergeAcross=\"" << mergeAcross << "\"><Data ss:Type=\"String\">Ngay xuat: " << escapeXml(ngayXuat) << " | Tong so: " << rows.size() << " ban ghi</Data></Cell></Row>\n";
-    fout << "   <Row ss:Height=\"6\"/>\n";
+    writeExcelReportHeader(fout, store.tenTruong, title, mergeAcross, filterLines, ngayXuat, rows.size(), unitLabel);
 
     fout << "   <Row ss:Height=\"26\">\n";
     for (size_t c = 0; c < headers.size(); ++c) {

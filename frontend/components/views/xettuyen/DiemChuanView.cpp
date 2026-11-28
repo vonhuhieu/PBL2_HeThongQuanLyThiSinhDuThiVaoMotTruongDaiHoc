@@ -108,11 +108,19 @@ void RenderDiemChuanView(QuanLyThiSinh& ql, AppUIState& st) {
                             }
                             string namSuffix = (namLoc > 0) ? ("K" + to_string(namLoc % 100)) : "TatCaKhoa";
                             string namTitle  = (namLoc > 0) ? ("KHOA " + to_string(namLoc)) : "TAT CA CAC KHOA";
-                            ql.xuatBangDuLieuExcel("data/BaoCao_DiemChuan_ChiTieu_" + namSuffix + ".xls",
-                                                  "BANG CHI TIEU VA DIEM CHUAN CHOT " + namTitle,
-                                                  hd, wd, rows);
+                            Vector<string> filterLines;
+                            if (namLoc > 0) filterLines.push_back("Nam tuyen sinh: " + to_string(namLoc) + " (Khoa K" + to_string(namLoc % 100) + ")");
+                            if (filterDiemChuanKhoa != "ALL") filterLines.push_back("Khoa dao tao: " + ql.layTenKhoa(filterDiemChuanKhoa));
+                            if (!Utils::trim(searchDiemChuan).empty()) filterLines.push_back("Tu khoa tim kiem: " + Utils::trim(searchDiemChuan));
+                            string outPath = "data/BaoCao_DiemChuan_ChiTieu_" + namSuffix + ".xls";
+                            bool okExp = ql.xuatBangDuLieuExcel(outPath, "BANG CHI TIEU VA DIEM CHUAN CHOT " + namTitle, hd, wd, rows, filterLines, "nganh");
                             showToast = true;
-                            toastMsg = "Xuat danh sach Diem chuan & Chi tieu Excel thanh cong!";
+                            if (okExp) {
+                                toastMsg = "Da xuat Excel: " + outPath;
+                                OpenFileInDefaultApp(outPath);
+                            } else {
+                                toastMsg = "Loi: Khong the xuat bao cao Excel ra " + outPath;
+                            }
                         }
                         if (impDCN) {
                             ql.taiTatCaDuLieuTuDatabase();

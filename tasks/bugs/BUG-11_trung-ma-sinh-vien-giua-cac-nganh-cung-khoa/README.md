@@ -1,6 +1,6 @@
 # BUG-11: Trùng Mã Sinh Viên DUT (`maSinhVien`) giữa các ngành cùng trực thuộc một Khoa
-> **Trạng thái**: 🟡 IN_PROGRESS
-> **Ngày tạo**: 28/11/2026 | **Ngày hoàn tất**: _(đang xử lý)_
+> **Trạng thái**: 🟢 DONE
+> **Ngày tạo**: 28/11/2026 | **Ngày hoàn tất**: 28/11/2026
 > **Liên quan**: `backend/service/XetTuyenService.cpp` (`tuDongXepLopSinhHoatDUT`, `sinhMaSinhVienDUT`).
 
 ## 1. Mô tả yêu cầu

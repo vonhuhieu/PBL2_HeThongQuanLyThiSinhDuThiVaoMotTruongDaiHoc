@@ -33,6 +33,7 @@ void RenderCommonActionCell(const std::string& rowKey,
 void RenderCommonEmptyRow(int colSpan, const char* msg = "Khong tim thay du lieu phu hop!");
 void RenderCommonPaginationBar(const std::string& barId, PaginationState& state);
 float CalcAvailHeight(float reserveBottom = SidebarUI::PAGINATION_RESERVE_H);
+void OpenFileInDefaultApp(const std::string& filePath);
 
 // Cờ chuẩn cho mọi bảng dữ liệu (Kéo thả Resize + Cuộn ngang/dọc; Sort tự quản lý qua RenderSortableTableHeadersRow để không bị trùng mũi tên trắng của ImGui)
 inline ImGuiTableFlags GetCommonTableFlags() {
